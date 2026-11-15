@@ -555,6 +555,14 @@
       "destination": "/plugins/overview"
     },
     {
+      "source": "/api-reference/plugins/scrape-a-tiktok-hashtag--totals-and-top-videos",
+      "destination": "/plugins/overview"
+    },
+    {
+      "source": "/api-reference/plugins/scrape-one-google-hotels-property",
+      "destination": "/plugins/google-hotels"
+    },
+    {
       "source": "/goods/oopbuy-search",
       "destination": "/plugins/oopbuy-search"
     }
