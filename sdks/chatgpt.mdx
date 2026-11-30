@@ -1,5 +1,6 @@
 ---
-title: "ChatGPT (MCP)"
+title: "Connect ScrapeUnblocker to ChatGPT (Custom MCP Server)"
+sidebarTitle: "ChatGPT (MCP)"
 description: "Connect ScrapeUnblocker to ChatGPT as a custom MCP connector so ChatGPT can fetch any web page through your own API key, past anti-bot protection."
 ---
 
@@ -15,49 +16,38 @@ bypassing anti-bot protection (Cloudflare, DataDome, PerimeterX, Akamai, Shape).
 
 ## What you need
 
-- A paid ChatGPT plan (**Plus, Pro, Business or Enterprise**) with **developer mode**.
-  Every ScrapeUnblocker tool except `browse_page` and `capture_xhr` is read-only, so a **Plus** plan is enough for them.
+- **ChatGPT on the web** with a plan that can add custom MCP servers. According to
+  [OpenAI's article on custom MCP servers](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta),
+  that is **Pro** (tools that only read or fetch) and **Business, Enterprise or Edu** (all tools).
+  Every ScrapeUnblocker tool except `browse_page` and `capture_xhr` only reads, so on
+  **Pro** you get all of them but those two. OpenAI changes these plan rules often during
+  the beta - if you don't see **Add custom MCP server**, check that article.
 - Your ScrapeUnblocker API key - grab it from the [dashboard](https://app.scrapeunblocker.com).
 
 ## Add the connector
 
 <Steps>
-  <Step title="Turn on developer mode">
-    Open [chatgpt.com](https://chatgpt.com) in your browser, then go to
-    **Settings → Plugins** and turn on **Developer mode** (near the bottom of the
-    list; the toggle itself lives under **Security &amp; login**).
-
-    <Frame caption="Settings → Plugins → Developer mode">
-      <img src="/images/chatgpt/step-1-plugins-developer-mode.png" alt="ChatGPT Settings with Plugins selected and Developer mode at the bottom" />
-    </Frame>
-    <Frame caption="Developer mode turned on">
-      <img src="/images/chatgpt/step-2-developer-mode-on.png" alt="Developer mode toggle turned on" />
-    </Frame>
+  <Step title="Open Add custom MCP server">
+    Open [chatgpt.com](https://chatgpt.com) in your browser, go to **Plugins**, click the
+    **+** button and choose **Add custom MCP server**. You no longer need to turn on
+    developer mode first.
   </Step>
 
-  <Step title="Open New Plugin">
-    Back in **Plugins**, click the **+** button (top right) to open **New Plugin**.
-
-    <Frame caption="The New Plugin dialog">
-      <img src="/images/chatgpt/step-3-new-plugin-form.png" alt="New Plugin dialog" />
-    </Frame>
-  </Step>
-
-  <Step title="Fill in the connector">
-    - **Name:** `ScrapeUnblocker`
-    - **Connection:** keep **Server URL**
-    - **Authentication:** **No Auth**
-    - Tick **I understand and want to continue**
-    - **MCP Server URL** (your key is already in it):
+  <Step title="Fill in the form">
+    - **Name:** `ScrapeUnblocker` (the description is optional)
+    - **Connection:** keep **Server URL** and paste this URL - your key is already in it:
 
     ```
     https://mcp.scrapeunblocker.com/mcp?key=YOUR_API_KEY
     ```
 
+    - **Authentication:** **No Auth**
+    - Tick **I understand and want to continue**
+
     Then click **Create**.
 
     <Frame caption="Name, Server URL, No Auth, and the URL with your key">
-      <img src="/images/chatgpt/step-4-connector-form.png" alt="Filled New Plugin form with No Auth" />
+      <img src="/images/chatgpt/step-4-connector-form.png" alt="Filled custom MCP server form with No Auth" />
     </Frame>
   </Step>
 
@@ -104,9 +94,14 @@ bypassing anti-bot protection (Cloudflare, DataDome, PerimeterX, Akamai, Shape).
 
 ## Troubleshooting
 
-- **No "Plugins" or "Developer mode" in Settings** - you're likely in the ChatGPT
-  **desktop app**. Open [chatgpt.com](https://chatgpt.com) in a browser instead.
-  (OpenAI renamed "Connectors" to "Plugins" in 2026.)
+- **No "Plugins" or no "Add custom MCP server"** - you're likely in the ChatGPT
+  **desktop or mobile app**; custom MCP servers are added on
+  [chatgpt.com](https://chatgpt.com) in a browser. If it's missing there too, your plan
+  may not include custom MCP servers - see
+  [OpenAI's article](https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta).
+- **`browse_page` or `capture_xhr` can't be used** - on **Pro**, ChatGPT allows only
+  tools that read or fetch; these two act on the website, so they need Business,
+  Enterprise or Edu.
 - **The connector shows only a few tools** - reopen it from **Plugins** and
   check again; the full list is on the [MCP page](/sdks/mcp#tools).
 
