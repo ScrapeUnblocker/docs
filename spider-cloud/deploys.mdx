@@ -54,7 +54,7 @@ A ref typed into **Branch to build** applies to **that build only** - the badge 
     A shallow clone of the ref you asked for. History is discarded - it is not part of what gets built.
   </Step>
   <Step title="Check">
-    The root must hold a `scrapy.cfg`. Without one the build stops with *"no scrapy.cfg found - is this the root of a Scrapy project?"*.
+    The root must hold a `scrapy.cfg`. Without one the build stops with *"no scrapy.cfg found - is this the root of a Scrapy project?"*. The root must not hold a `Dockerfile`: the platform always builds the image itself (see below).
   </Step>
   <Step title="Build">
     A Dockerfile is generated for you. If `requirements.txt` exists, it is installed in its own layer, so changing spider code later does not reinstall your dependencies. The project is then copied in and the image is left running as an unprivileged user.
@@ -92,15 +92,16 @@ By default a run uses the newest deploy, and a schedule set up months ago keeps 
 
 Under **Run options → Deploy version** you can pin a schedule to a specific build that is known to work. Set it back to *Always the latest deploy* to unpin.
 
-## Advanced: your own Dockerfile
+## Custom Dockerfiles are not supported
 
-If the generated Dockerfile cannot cover your case, a project may ship its own. It has to build `FROM` the platform base image, and a Dockerfile that runs as root, asks for privileged mode, or references the Docker socket is refused - each of those breaks an assumption the sandbox depends on. [Contact us](https://scrapeunblocker.com/contact) for the current base image tag before taking this path.
+The image is always built from the generated Dockerfile. A deploy whose project root holds a `Dockerfile` (in any capitalisation) is refused before anything is built, with *"custom Dockerfiles are disabled: remove the Dockerfile from the project root"*. Put your dependencies in `requirements.txt` - packages from Git (`git+https://...`) are supported there. If your project needs something `requirements.txt` cannot express, [contact us](https://scrapeunblocker.com/contact).
 
 ## When a build fails
 
 | Symptom | Cause and fix |
 | --- | --- |
 | *no scrapy.cfg found* | The repository root is not a Scrapy project root, or the project lives in a subdirectory. |
+| *custom Dockerfiles are disabled* | The project root holds a `Dockerfile`. Remove it (or move it out of the deployed folder) and deploy again. |
 | Build log ends in a `pip` error | A dependency will not install. Fix `requirements.txt` and deploy again; the failed version number is simply skipped. |
 | Clone fails | The ref does not exist on that repository, or the token cannot read it. |
 | *The deploy built, but no spiders were found in it* | `scrapy list` returned nothing usable - usually a spider module that raises on import. Run `scrapy list` locally; it will fail the same way. |
