@@ -220,7 +220,7 @@ result = su.taobao_product("M3hoaXBUL3N4L2VnVUJncG9JWFphZz09")
 ```
 </CodeGroup>
 
-To pass a catalogue link instead of a key, use the `url` option, e.g. `su.taobao_product(url="https://www.taobao.com/list/item/M3hoaXBUL3N4L2VnVUJncG9JWFphZz09.htm")` in Python. An item is billed as one request; a removed item, one Taobao does not show signed-out visitors, or a numeric id the catalogue does not open returns `404` and is not billed.
+To pass a catalogue link instead of a key, use the `url` option, e.g. `su.taobao_product(url="https://www.taobao.com/list/item/M3hoaXBUL3N4L2VnVUJncG9JWFphZz09.htm")` in Python. An item is billed as one request, and so is the `404` for an item Taobao says no longer exists; one Taobao does not show signed-out visitors, or a numeric id the catalogue does not open, returns `404` and is not billed.
 
 ### Response
 
@@ -311,7 +311,7 @@ To pass a catalogue link instead of a key, use the `url` option, e.g. `su.taobao
 | Status | Meaning |
 | --- | --- |
 | `400` | Invalid parameters, e.g. neither `q` nor `category`, an unknown `sort`, or a missing `item_id` / `url`. |
-| `404` | Taobao has no public list for the keyword (nor for any keyword it suggests instead), the category or the filters, or no public page for the item (removed, not shown to signed-out visitors, or asked for by a numeric id the catalogue does not open: pass its `itemKey`). Not billed. |
+| `404` | Taobao has no public list for the keyword (nor for any keyword it suggests instead), the category or the filters, or no public page for the item (removed, not shown to signed-out visitors, or asked for by a numeric id the catalogue does not open: pass its `itemKey`). Billed only for an item Taobao says no longer exists. |
 | `502` | Taobao refused every attempt, or did not answer in time. Not billed; retry. |
 
 ## What you can build

@@ -17966,7 +17966,7 @@
             "description": "Invalid parameters, or none of `code`, `query` and `category`."
           },
           "404": {
-            "description": "Smyths has no product with that code, or no such category. A product 404 is billed as one request when Smyths' search does not list the code either; otherwise, and for a category, it is not billed."
+            "description": "Smyths has no product with that code, or no such category. A product 404 is billed as one request when Smyths' search does not list the code either, a category 404 when Smyths itself answers HTTP 404 or 410 for its first page; any other 404 is not billed."
           },
           "502": {
             "description": "Smyths refused every attempt or did not answer in time - retry. With `X-Origin-Status`, the body is Smyths' own JSON error for a code its search still lists (or when the search gave no answer): a fault on Smyths' side, not billed."
@@ -18860,7 +18860,7 @@
             "description": "Invalid or missing item_id / url."
           },
           "404": {
-            "description": "Taobao has no public page for the item (removed, not shown to signed-out visitors, or asked for by a numeric id the catalogue does not open); not billed."
+            "description": "Taobao has no public page for the item (removed, not shown to signed-out visitors, or asked for by a numeric id the catalogue does not open); billed only when Taobao's item page says the item no longer exists."
           },
           "502": {
             "description": "Taobao refused every attempt, or no answer in time; not billed."

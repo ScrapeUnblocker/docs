@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-03" description="Plugins: a 404 for an item that does not exist is billed">
+  When you ask a plugin for one item (a product, listing, profile, symbol, job
+  or event) and the site itself answers that it does not exist, the `404` is
+  billed as one request, like the answer it is: the request ran in full.
+  Still not billed: a search with no results, an item that exists but is
+  private or not available in a country, a wrong API path, and every `404`
+  we cannot confirm came from the site. See [errors](/errors).
+</Update>
+
 <Update label="2026-11-24" description="New: GET /api/v1/usage - plan usage and overage from code">
   New endpoint `GET /api/v1/usage`. With your API key it returns the current
   billing period: requests used and left, included and overage requests,

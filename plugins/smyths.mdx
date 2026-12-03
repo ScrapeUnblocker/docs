@@ -501,7 +501,7 @@ A search with no matches is a `200` with an empty `products` list.
 | Status | Meaning |
 | --- | --- |
 | `400` | Invalid parameters, or none of `code`, `query` and `category`. |
-| `404` | Smyths has no product with that code (for example one Smyths removed), or no such category. Smyths answers a code it does not have with the same error as an outage, so the plugin checks Smyths' search for the code: a product `404` is billed as one request when the search does not list the code either, and free when the search cannot confirm it. A category `404` is not billed. |
+| `404` | Smyths has no product with that code (for example one Smyths removed), or no such category. Smyths answers a code it does not have with the same error as an outage, so the plugin checks Smyths' search for the code: a product `404` is billed as one request when the search does not list the code either, and free when the search cannot confirm it. A category `404` is billed when Smyths itself answers that the category does not exist. |
 | `502` | Smyths refused every attempt or did not answer in time; retry. With `X-Origin-Status`, the body is Smyths' own JSON error for a code its search still lists, a fault on Smyths' side. Not billed. |
 
 ## What you can build
