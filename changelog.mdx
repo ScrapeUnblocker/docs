@@ -3,6 +3,18 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-08" description="Google Local: up to 10 result pages in one call">
+  **[Google Local](/plugins/google-local)** takes a new `pages` parameter
+  (`1`-`10`, default `1`): the plugin walks that many result pages, ~20
+  businesses each, and merges them into one `results` list without repeats.
+  Each page that brought new businesses is billed as one request, and the new
+  `pagesFetched` field shows how many were. Calls without `pages` answer and
+  are billed exactly as before.
+
+  SDKs 0.25.0 take `pages` in `google_local` / `googleLocal`; the MCP servers
+  pass it through the `google_local` tool.
+</Update>
+
 <Update label="2026-12-08" description="getPageSource: screenshot=true returns an image of the page">
   New `/getPageSource` parameters `screenshot`, `screenshot_full_page` and
   `screenshot_format`. With `screenshot=true` the page is rendered in a real
