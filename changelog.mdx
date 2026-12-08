@@ -3,6 +3,20 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-08" description="getPageSource: screenshot=true returns an image of the page">
+  New `/getPageSource` parameters `screenshot`, `screenshot_full_page` and
+  `screenshot_format`. With `screenshot=true` the page is rendered in a real
+  browser and the answer is its image (`image/png`, or `image/jpeg` with
+  `screenshot_format=jpeg`) instead of HTML: the visible window, or the whole
+  page with `screenshot_full_page=true` (cut at 16,000 px). It is taken after
+  `steps`, works with `proxy_country` and `session`, and is billed like an HTML
+  call; a page whose screenshot cannot be taken is a free `502`. See
+  [screenshots](/guides/screenshots).
+
+  New SDK method in 0.24.0: `screenshot` (all five SDKs). Calls without
+  `screenshot` answer exactly as before.
+</Update>
+
 <Update label="2026-12-08" description="Shopee plugin deactivated">
   The **[Shopee](/plugins/shopee)** plugin is deactivated.
   `/marketplace/shopee-search` and `/marketplace/shopee-product` answer `410`

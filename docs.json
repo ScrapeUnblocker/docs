@@ -296,6 +296,7 @@
               "guides/markdown",
               "guides/browser-steps",
               "guides/xhr-capture",
+              "guides/screenshots",
               "guides/parsed-data",
               "guides/serp-scraping",
               "guides/image-fetching",

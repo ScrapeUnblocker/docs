@@ -1,0 +1,126 @@
+---
+title: "Screenshots"
+description: "Get a PNG or JPEG of any page as a real browser renders it: the visible window or the whole page, from any country, after your browser steps."
+---
+
+`screenshot=true` turns a `/getPageSource` call into an image of the page. The
+page is rendered in a real desktop browser, the same one that gets through
+anti-bot pages for HTML, and the answer is the picture instead of the HTML:
+`image/png` by default, `image/jpeg` with `screenshot_format=jpeg`.
+
+The screenshot is taken after the page has loaded and after your
+[browser steps](/guides/browser-steps), so steps can close a cookie banner, open
+a tab or run a search first.
+
+## Request
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.scrapeunblocker.com/getPageSource" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY" \
+  -G \
+  --data-urlencode "url=https://books.toscrape.com/" \
+  --data-urlencode "screenshot=true" \
+  -o page.png
+```
+
+```python Python
+import requests
+
+r = requests.post(
+    "https://api.scrapeunblocker.com/getPageSource",
+    params={"url": "https://books.toscrape.com/", "screenshot": "true"},
+    headers={"x-scrapeunblocker-key": "YOUR_API_KEY"},
+    timeout=120,
+)
+r.raise_for_status()
+with open("page.png", "wb") as f:
+    f.write(r.content)
+```
+
+```javascript Node.js
+import { writeFile } from "node:fs/promises";
+
+const qs = new URLSearchParams({ url: "https://books.toscrape.com/", screenshot: "true" });
+const res = await fetch(`https://api.scrapeunblocker.com/getPageSource?${qs}`, {
+  method: "POST",
+  headers: { "x-scrapeunblocker-key": "YOUR_API_KEY" },
+});
+if (!res.ok) throw new Error(`${res.status}: ${await res.text()}`);
+await writeFile("page.png", Buffer.from(await res.arrayBuffer()));
+```
+
+</CodeGroup>
+
+## Parameters
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `screenshot` | `false` | `true` answers with an image of the page instead of HTML. |
+| `screenshot_full_page` | `false` | `true` captures the whole scrollable page instead of the visible window. The page is scrolled once first, so images that load on scroll are on it. A page taller than 16,000 px is cut there. |
+| `screenshot_format` | `png` | `png` (lossless) or `jpeg` (smaller files). A PNG over 10 MB is returned as a JPEG. |
+
+They combine with `proxy_country`, `steps` and `session`. Combining
+`screenshot=true` with `parsed_data`, `markdown`, `list_elements`,
+`get_cookies`, `get_headers` or `capture_xhr` is a `422`: each of those returns
+its own format.
+
+## Response
+
+The body is the image. The headers describe it:
+
+| Header | Meaning |
+|--------|---------|
+| `Content-Type` | `image/png` or `image/jpeg` (a PNG over 10 MB comes back as a JPEG). |
+| `X-Screenshot-Width`, `X-Screenshot-Height` | The image size in pixels. |
+| `X-Screenshot-Clipped` | `true` when a full-page screenshot was cut at 16,000 px. |
+| `X-Origin-Status` | The target's own status, when it is not a `200` (e.g. `404`: the page does not exist, and the image shows the site's not-found page). |
+
+## Examples
+
+### Full page as JPEG, from Germany
+
+```bash
+curl -X POST "https://api.scrapeunblocker.com/getPageSource" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY" \
+  -G \
+  --data-urlencode "url=https://www.wikipedia.org/" \
+  --data-urlencode "screenshot=true" \
+  --data-urlencode "screenshot_full_page=true" \
+  --data-urlencode "screenshot_format=jpeg" \
+  --data-urlencode "proxy_country=DE" \
+  -o page.jpg
+```
+
+### Close the cookie banner first
+
+```bash
+curl -X POST "https://api.scrapeunblocker.com/getPageSource" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY" \
+  -G \
+  --data-urlencode "url=https://www.etsy.com/search?q=mug" \
+  --data-urlencode "screenshot=true" \
+  --data-urlencode 'steps=[{"action":"click","selector":"button[data-gdpr-single-choice-accept]"}]' \
+  -o etsy.png
+```
+
+## Billing and errors
+
+A screenshot is billed like an HTML call: one request per successful call.
+
+| Status | Meaning | Billed |
+|--------|---------|--------|
+| `200` | The image. | Yes |
+| `404` / `410` | The image of the site's own not-found page (`X-Origin-Status`). | Yes |
+| `403` | Blocked on every attempt. | No |
+| `422` | Invalid parameters, or a browser step failed (JSON with the step and the page's HTML). | Parameters: no; failed step: yes |
+| `502` | The page loaded but its screenshot could not be taken (or was over 10 MB). | No |
+| `504` | The call reached its time cap (90 s for screenshot calls). | No |
+
+## Notes
+
+- The window is a typical desktop size; the page decides its own layout for it.
+- A screenshot call always starts its own browser, so it takes a few seconds
+  longer than an HTML call to the same page.
+- Pages behind a login are not supported.

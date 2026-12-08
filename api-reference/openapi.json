@@ -12,7 +12,7 @@
           "Scraping"
         ],
         "summary": "Fetch the HTML (or parsed JSON) for any URL",
-        "description": "Routes the URL through the appropriate anti-bot bypass chain (site-specific handlers, real-browser rendering, rotating proxies). Returns the prettified HTML by default; when the target answers with JSON or an XML document (an RSS or Atom feed, a sitemap), that body exactly as served; when the URL leads to a PDF (inline or as a download), the original file as `application/pdf`. Set `markdown=true` to receive the page as clean Markdown (`text/markdown`) for LLMs and agents: by default only the main content, with absolute links (`main_content_only=false` keeps the whole page). Set `parsed_data=true` to receive a structured JSON payload extracted via Schema.org / __NEXT_DATA__ / AI-generated rules; the response body becomes `{ \"data\": { page_type, source, data } }` instead of HTML. Use `get_cookies=true` to receive JSON with the HTML, the cookies and `proxy`, the country of the exit that served the request; add `parsed_data=true` to get `data` in that same JSON. Set `capture_xhr=<URL fragment>` to receive JSON with the page `html` and the page's own XHR/fetch responses whose URL contains the fragment (`xhr`), e.g. the search API a results page calls.",
+        "description": "Routes the URL through the appropriate anti-bot bypass chain (site-specific handlers, real-browser rendering, rotating proxies). Returns the prettified HTML by default; when the target answers with JSON or an XML document (an RSS or Atom feed, a sitemap), that body exactly as served; when the URL leads to a PDF (inline or as a download), the original file as `application/pdf`. Set `markdown=true` to receive the page as clean Markdown (`text/markdown`) for LLMs and agents: by default only the main content, with absolute links (`main_content_only=false` keeps the whole page). Set `parsed_data=true` to receive a structured JSON payload extracted via Schema.org / __NEXT_DATA__ / AI-generated rules; the response body becomes `{ \"data\": { page_type, source, data } }` instead of HTML. Use `get_cookies=true` to receive JSON with the HTML, the cookies and `proxy`, the country of the exit that served the request; add `parsed_data=true` to get `data` in that same JSON. Set `capture_xhr=<URL fragment>` to receive JSON with the page `html` and the page's own XHR/fetch responses whose URL contains the fragment (`xhr`), e.g. the search API a results page calls. Set `screenshot=true` to receive an image of the rendered page (`image/png`, or `image/jpeg` with `screenshot_format=jpeg`; `screenshot_full_page=true` for the whole page).",
         "operationId": "get_page_source_getPageSource_post",
         "parameters": [
           {
@@ -143,11 +143,48 @@
               "title": "Capture Xhr"
             },
             "description": "A fragment of an API URL the page calls itself, e.g. `/api/search`. The page is rendered in a real browser and every XHR/fetch response whose URL contains the fragment comes back with the page as JSON: `html`, `xhr` (`url`, `method`, `status`, `content_type`, `body`), `xhr_truncated` and `proxy`. Up to 20 responses and 10 MB of bodies. Combine with `steps` to make the page fire the call (a search, \"load more\"). When the site answers every matching call 403 or 429, the call is answered 403 and not billed. Cannot be combined with `parsed_data`, `markdown`, `list_elements` or `get_cookies` (422)."
+          },
+          {
+            "name": "screenshot",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Return a screenshot of the page instead of HTML: the body is the image (`image/png`, or `image/jpeg` with `screenshot_format=jpeg`). The page is rendered in a real browser (desktop window); the screenshot is taken after the page loads and after your `steps`, so steps can close a cookie banner or open a tab first. Billed like an HTML call; a page that is blocked or whose screenshot cannot be taken is not billed. Cannot be combined with `parsed_data`, `markdown`, `list_elements`, `get_cookies`, `get_headers` or `capture_xhr` (422).",
+              "default": false,
+              "title": "Screenshot"
+            },
+            "description": "Return a screenshot of the page instead of HTML: the body is the image (`image/png`, or `image/jpeg` with `screenshot_format=jpeg`). The page is rendered in a real browser (desktop window); the screenshot is taken after the page loads and after your `steps`, so steps can close a cookie banner or open a tab first. Billed like an HTML call; a page that is blocked or whose screenshot cannot be taken is not billed. Cannot be combined with `parsed_data`, `markdown`, `list_elements`, `get_cookies`, `get_headers` or `capture_xhr` (422)."
+          },
+          {
+            "name": "screenshot_full_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "With `screenshot=true`: capture the whole scrollable page instead of the visible window. The page is scrolled once first, so images that load on scroll are on it. Pages taller than 16,000 px are cut there (response header `X-Screenshot-Clipped: true`).",
+              "default": false,
+              "title": "Screenshot Full Page"
+            },
+            "description": "With `screenshot=true`: capture the whole scrollable page instead of the visible window. The page is scrolled once first, so images that load on scroll are on it. Pages taller than 16,000 px are cut there (response header `X-Screenshot-Clipped: true`)."
+          },
+          {
+            "name": "screenshot_format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 8,
+              "description": "With `screenshot=true`: `png` (default, lossless) or `jpeg` (smaller). A PNG over 10 MB is returned as a JPEG; the `Content-Type` says which.",
+              "default": "png",
+              "title": "Screenshot Format"
+            },
+            "description": "With `screenshot=true`: `png` (default, lossless) or `jpeg` (smaller). A PNG over 10 MB is returned as a JPEG; the `Content-Type` says which."
           }
         ],
         "responses": {
           "200": {
-            "description": "Success — body is HTML (the target's own JSON as served when it answers with JSON; the original file bytes with `Content-Type: application/pdf` and a `Content-Disposition` filename when the URL leads to a PDF, also with `markdown` / `parsed_data`; Markdown with `markdown=true`, JSON with `parsed_data=true` / `get_cookies=true` / `capture_xhr`). With `parsed_data=true` a page that rendered but yielded no structured data is still a 200: `data.data` is empty, `data_extracted` is `false` and `html` carries the rendered page. Also a dead-origin 5xx page, as served (can be empty): then the `X-Origin-Status` header carries the target's status. The same for the target's own 401, 451 or empty 500, confirmed from more than one exit. A target that answers 204 (or another 2xx with no body) comes back as an empty 200. Billed.",
+            "description": "Success — body is HTML (the target's own JSON as served when it answers with JSON; the original file bytes with `Content-Type: application/pdf` and a `Content-Disposition` filename when the URL leads to a PDF, also with `markdown` / `parsed_data`; Markdown with `markdown=true`, JSON with `parsed_data=true` / `get_cookies=true` / `capture_xhr`, an image with `screenshot=true`). With `parsed_data=true` a page that rendered but yielded no structured data is still a 200: `data.data` is empty, `data_extracted` is `false` and `html` carries the rendered page. Also a dead-origin 5xx page, as served (can be empty): then the `X-Origin-Status` header carries the target's status. The same for the target's own 401, 451 or empty 500, confirmed from more than one exit. A target that answers 204 (or another 2xx with no body) comes back as an empty 200. Billed.",
             "content": {
               "application/json": {
                 "schema": {}
@@ -175,11 +212,14 @@
           "422": {
             "description": "Validation error, e.g. `markdown` or `list_elements` combined with another response format. Not billed."
           },
+          "502": {
+            "description": "With `screenshot=true`: the page loaded but its screenshot could not be taken (or was over 10 MB). Not billed."
+          },
           "503": {
             "description": "No render capacity on our side right now; not the target's fault, not billed - retry with backoff."
           },
           "504": {
-            "description": "Request timed out: the call reached its time cap (60 s, 90 s with `steps`). Not billed."
+            "description": "Request timed out: the call reached its time cap (60 s, 90 s with `steps` or `screenshot`). Not billed."
           },
           "523": {
             "description": "Origin unreachable (target down or flapping, or our origin breaker is open); not a bot block, not billed - retry later."
@@ -1067,7 +1107,7 @@
           "Plugins"
         ],
         "summary": "Scrape Google Local business listings",
-        "description": "Runs a Google Local (`tbm=lcl`) search for `keyword` and returns up to ~20 businesses as JSON: `name`, `rating`, `reviews`, `price`, `category`, `address`, `phone`, `website`, `hours`, and a top `review_snippet`. `phone` and `website` are null when Google does not render them for that result - service businesses (plumbers, contractors) almost always carry both. Local results are location-sensitive - set `proxy_country` (and optionally `gl`/`hl`) to target a market.",
+        "description": "Runs a Google Local (`tbm=lcl`) search for `keyword` and returns ~20 businesses per page as JSON: `name`, `rating`, `reviews`, `price`, `category`, `address`, `phone`, `website`, `hours`, and a top `review_snippet`. Set `pages` (up to 10) to get more: the pages are merged without repeats and each page that returned new businesses is billed as one request (`pagesFetched`). `phone` and `website` are null when Google does not render them for that result - service businesses (plumbers, contractors) almost always carry both. Local results are location-sensitive - set `proxy_country` (and optionally `gl`/`hl`) to target a market.",
         "operationId": "google_local_maps_google_local_post",
         "parameters": [
           {
@@ -1128,11 +1168,25 @@
               "title": "Gl"
             },
             "description": "Google country of search, ISO-2 lowercase, e.g. 'us', 'de'."
+          },
+          {
+            "name": "pages",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10,
+              "minimum": 1,
+              "description": "How many result pages to fetch (~20 businesses each), merged into one `results` list without repeats. Each page that returns new businesses is billed as one request; `pagesFetched` shows how many were. A search can run out of results before `pages`.",
+              "default": 1,
+              "title": "Pages"
+            },
+            "description": "How many result pages to fetch (~20 businesses each), merged into one `results` list without repeats. Each page that returns new businesses is billed as one request; `pagesFetched` shows how many were. A search can run out of results before `pages`."
           }
         ],
         "responses": {
           "200": {
-            "description": "JSON with a `results` array of local businesses.",
+            "description": "JSON with a `results` array of local businesses and `pagesFetched`, the number of pages billed.",
             "content": {
               "application/json": {
                 "schema": {}
@@ -2489,6 +2543,340 @@
         ],
         "x-zeroclick-services": [
           "seo-and-ads"
+        ]
+      }
+    },
+    "/healthcare/bluecrossma-providers": {
+      "post": {
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "Blue Cross Blue Shield of Massachusetts doctor search",
+        "description": "Searches the Blue Cross Blue Shield of Massachusetts \"Find a Doctor\" directory (member.bluecrossma.com/fad) for one plan `network`, one `specialty` and a `zip` (or `geo`) and returns one page of 20 providers as the directory's own JSON: `id`, `npi_identifier`, `name`, `specialty`, `locations` (practice name, address, phone, accepting new patients), `languages`, `gender`, `reviews`, `distance` and more. `total_count` and `total_pages` say how many pages the search has; ask for the next one with `page`. Names must match the directory: an unknown `specialty` returns 400 with the closest `candidates`, an unknown `network` returns the list of networks. Billing: each answer to the request's own input is one request - a page with providers (200), an empty search or a page past the last one (404), a network / specialty / ZIP the directory does not know and malformed parameters (400). Stop at `total_pages`. A search that did not complete (502) is not billed. A call usually takes a few seconds; after a quiet spell the first one can take up to a minute while browser sessions start.",
+        "operationId": "bluecrossma_providers_healthcare_bluecrossma_providers_post",
+        "parameters": [
+          {
+            "name": "network",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Plan network as the directory lists it, e.g. `PPO OR EPO` or `HMO BLUE`. Or give `network_id`.",
+              "maxLength": 120,
+              "title": "Network"
+            },
+            "description": "Plan network as the directory lists it, e.g. `PPO OR EPO` or `HMO BLUE`. Or give `network_id`."
+          },
+          {
+            "name": "network_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Directory network id, e.g. `311005002`, instead of `network`.",
+              "maxLength": 20,
+              "title": "Network Id"
+            },
+            "description": "Directory network id, e.g. `311005002`, instead of `network`."
+          },
+          {
+            "name": "specialty",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Specialty as the directory lists it, e.g. `Family Medicine - Physician`. Or give `specialty_id`; not both.",
+              "maxLength": 120,
+              "title": "Specialty"
+            },
+            "description": "Specialty as the directory lists it, e.g. `Family Medicine - Physician`. Or give `specialty_id`; not both."
+          },
+          {
+            "name": "specialty_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Directory specialty id, e.g. `311000037`, instead of `specialty`.",
+              "maxLength": 20,
+              "title": "Specialty Id"
+            },
+            "description": "Directory specialty id, e.g. `311000037`, instead of `specialty`."
+          },
+          {
+            "name": "zip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "5-digit US ZIP code the search is centred on. Or give `geo`; not both.",
+              "maxLength": 5,
+              "title": "Zip"
+            },
+            "description": "5-digit US ZIP code the search is centred on. Or give `geo`; not both."
+          },
+          {
+            "name": "geo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "`lat,lng` the search is centred on, e.g. `42.065842,-72.620948`, instead of `zip`.",
+              "maxLength": 40,
+              "title": "Geo"
+            },
+            "description": "`lat,lng` the search is centred on, e.g. `42.065842,-72.620948`, instead of `zip`."
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Result page, 20 providers each (1-500).",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 1,
+              "title": "Page"
+            },
+            "description": "Result page, 20 providers each (1-500)."
+          },
+          {
+            "name": "radius",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Search radius in miles, 1-100.",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "title": "Radius"
+            },
+            "description": "Search radius in miles, 1-100."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON with `providers` (20 per page), `total_count`, `total_pages`, the resolved `network`, `specialty` and `location`. Billed.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "A network / specialty / ZIP the directory does not know (`known_networks` or `candidates` in the body), or malformed parameters (`invalid_request` with a `detail`). Billed."
+          },
+          "404": {
+            "description": "No providers: an empty search or a page past the last one (`total_pages` in the body). Billed."
+          },
+          "429": {
+            "description": "Busy: no browser session for this site can take the call now - every session is taken, or the site is refusing new ones (`detail` says which). Answered without waiting out the budget, not billed - retry after `Retry-After` seconds."
+          },
+          "502": {
+            "description": "The search did not complete in time. Not billed - retry."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ScrapeUnblockerKey": []
+          }
+        ],
+        "x-zeroclick-services": [
+          "local-businesses"
+        ]
+      }
+    },
+    "/healthcare/bluecrossma-provider-profile": {
+      "post": {
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "Blue Cross Blue Shield of Massachusetts provider profile",
+        "description": "Returns one provider's profile from the Blue Cross Blue Shield of Massachusetts \"Find a Doctor\" directory, as the directory's own JSON: every practice location (`locations`: address, phone, hours, accepting new patients, languages, accessibility and more), `education`, `telehealth`, `specialty`, `reviews` and more. The search (`/healthcare/bluecrossma-providers`) lists one location per provider; take `provider_id` and `location_id` from one of its results, with the same `network` and `zip` (or `geo`). Billing: each answer to the request's own input is one request - a profile (200), a provider / location pair the directory does not have (404), an unknown network or ZIP, and malformed parameters (400). A profile that did not complete (502) is not billed. A call usually takes a few seconds; after a quiet spell the first one can take up to a minute while browser sessions start.",
+        "operationId": "bluecrossma_provider_profile_healthcare_bluecrossma_provider_profile_post",
+        "parameters": [
+          {
+            "name": "provider_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Required. The search result's `type` in lower case (`p` practitioner, `f` facility) followed by its `id`, e.g. `p1002553292`.",
+              "maxLength": 21,
+              "title": "Provider Id"
+            },
+            "description": "Required. The search result's `type` in lower case (`p` practitioner, `f` facility) followed by its `id`, e.g. `p1002553292`."
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Required. The `id` of one of that result's `locations`, e.g. `31015277231`.",
+              "maxLength": 20,
+              "title": "Location Id"
+            },
+            "description": "Required. The `id` of one of that result's `locations`, e.g. `31015277231`."
+          },
+          {
+            "name": "network",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Plan network as in the search, e.g. `PPO OR EPO`. Or give `network_id`.",
+              "maxLength": 120,
+              "title": "Network"
+            },
+            "description": "Plan network as in the search, e.g. `PPO OR EPO`. Or give `network_id`."
+          },
+          {
+            "name": "network_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Directory network id instead of `network`.",
+              "maxLength": 20,
+              "title": "Network Id"
+            },
+            "description": "Directory network id instead of `network`."
+          },
+          {
+            "name": "zip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "5-digit US ZIP code, as in the search (distances are measured from it). Or give `geo`; not both.",
+              "maxLength": 5,
+              "title": "Zip"
+            },
+            "description": "5-digit US ZIP code, as in the search (distances are measured from it). Or give `geo`; not both."
+          },
+          {
+            "name": "geo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "`lat,lng` instead of `zip`, e.g. `42.350571,-71.076869`.",
+              "maxLength": 40,
+              "title": "Geo"
+            },
+            "description": "`lat,lng` instead of `zip`, e.g. `42.350571,-71.076869`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON with `profile` (the directory's profile), the resolved `network` and `location`, `provider_id` and `location_id`. Billed.",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "A network or ZIP the directory does not know (`unknown_network`, `unknown_zip`), or malformed parameters (`invalid_request`). Billed."
+          },
+          "404": {
+            "description": "The directory has no such provider at that location (`provider_not_found`; it may have been removed since a search listed it). Billed."
+          },
+          "429": {
+            "description": "Busy: no browser session for this site can take the call now - every session is taken, or the site is refusing new ones (`detail` says which). Answered without waiting out the budget, not billed - retry after `Retry-After` seconds."
+          },
+          "502": {
+            "description": "The profile did not complete in time, or the directory kept answering only part of it. Not billed - retry."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ScrapeUnblockerKey": []
+          }
+        ],
+        "x-zeroclick-services": [
+          "local-businesses"
+        ]
+      }
+    },
+    "/api/v1/usage": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "summary": "Plan usage and overage",
+        "description": "Usage of the current billing period for the API key in `x-scrapeunblocker-key`: requests used, included and overage requests left, and what the period costs so far. These are the numbers billing uses. Calls to this endpoint are free and do not count as requests.\n\nFigures refresh about once a minute and each answer is cached for up to 60 seconds (`Cache-Control: max-age`). The endpoint allows 10 calls per minute per key; more get `429`.",
+        "operationId": "get_usage",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No usage report for this key."
+          },
+          "429": {
+            "description": "More than 10 calls in a minute with this key."
+          },
+          "503": {
+            "description": "Usage is temporarily unavailable. Retry after `Retry-After` seconds."
+          }
+        },
+        "security": [
+          {
+            "ScrapeUnblockerKey": []
+          }
+        ],
+        "x-zeroclick-services": [
+          "ai-assistant-answers",
+          "amazon",
+          "companies-and-apps",
+          "global-marketplaces",
+          "google-search",
+          "groceries",
+          "image-search",
+          "jobs",
+          "local-businesses",
+          "other-search-engines",
+          "real-estate",
+          "review-sites",
+          "seo-and-ads",
+          "sports-odds-and-scores",
+          "stock-market-data",
+          "travel",
+          "us-retailers",
+          "vehicles-and-sports",
+          "web-page-fetch",
+          "youtube-and-spotify"
         ]
       }
     },
@@ -26137,64 +26525,6 @@
           "stock-market-data"
         ]
       }
-    },
-    "/api/v1/usage": {
-      "get": {
-        "tags": [
-          "Account"
-        ],
-        "summary": "Plan usage and overage",
-        "description": "Usage of the current billing period for the API key in `x-scrapeunblocker-key`: requests used, included and overage requests left, and what the period costs so far. These are the numbers billing uses. Calls to this endpoint are free and do not count as requests.\n\nFigures refresh about once a minute and each answer is cached for up to 60 seconds (`Cache-Control: max-age`). The endpoint allows 10 calls per minute per key; more get `429`.",
-        "operationId": "get_usage",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UsageResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No usage report for this key."
-          },
-          "429": {
-            "description": "More than 10 calls in a minute with this key."
-          },
-          "503": {
-            "description": "Usage is temporarily unavailable. Retry after `Retry-After` seconds."
-          }
-        },
-        "security": [
-          {
-            "ScrapeUnblockerKey": []
-          }
-        ],
-        "x-zeroclick-services": [
-          "ai-assistant-answers",
-          "amazon",
-          "companies-and-apps",
-          "global-marketplaces",
-          "google-search",
-          "groceries",
-          "image-search",
-          "jobs",
-          "local-businesses",
-          "other-search-engines",
-          "real-estate",
-          "review-sites",
-          "seo-and-ads",
-          "sports-odds-and-scores",
-          "stock-market-data",
-          "travel",
-          "us-retailers",
-          "vehicles-and-sports",
-          "web-page-fetch",
-          "youtube-and-spotify"
-        ]
-      }
     }
   },
   "components": {
@@ -26212,90 +26542,9 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "ValidationError": {
+      "UsageBudget": {
         "properties": {
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "type": "array",
-            "title": "Location"
-          },
-          "msg": {
-            "type": "string",
-            "title": "Message"
-          },
-          "type": {
-            "type": "string",
-            "title": "Error Type"
-          }
-        },
-        "type": "object",
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError"
-      },
-      "UsageResponse": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "title": "Status",
-            "description": "Key status: `active`, `overage`, `quota_exceeded`, `budget_exceeded`, `credit_limit_exceeded`, `payment_failed` or `no_subscription`."
-          },
-          "plan": {
-            "$ref": "#/components/schemas/UsagePlan"
-          },
-          "billing_period": {
-            "$ref": "#/components/schemas/UsagePeriod"
-          },
-          "usage": {
-            "$ref": "#/components/schemas/UsageNumbers"
-          },
-          "budget": {
-            "$ref": "#/components/schemas/UsageBudget"
-          },
-          "coupon_requests_remaining": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Coupon Requests Remaining",
-            "description": "Prepaid coupon requests left. Present only while a coupon has credit; they are spent before the plan."
-          },
-          "generated_at": {
-            "type": "string",
-            "title": "Generated At",
-            "description": "When these figures were read (ISO 8601, UTC). They refresh about once a minute."
-          }
-        },
-        "type": "object",
-        "required": [
-          "status",
-          "plan",
-          "billing_period",
-          "usage",
-          "budget",
-          "generated_at"
-        ],
-        "title": "UsageResponse"
-      },
-      "UsagePlan": {
-        "properties": {
-          "name": {
+          "monthly_limit": {
             "anyOf": [
               {
                 "type": "string"
@@ -26304,59 +26553,10 @@
                 "type": "null"
               }
             ],
-            "title": "Name",
-            "description": "Plan name."
+            "title": "Monthly Limit",
+            "description": "Your own monthly spending limit, EUR. `null` when not set."
           },
-          "monthly_fee": {
-            "type": "string",
-            "title": "Monthly Fee",
-            "description": "Fixed fee per billing period, EUR. `0.00` on pay-as-you-go and free plans."
-          },
-          "included_requests": {
-            "type": "integer",
-            "title": "Included Requests",
-            "description": "Requests the plan includes without a per-request charge. 0 on pay-as-you-go."
-          },
-          "overages_allowed": {
-            "type": "boolean",
-            "title": "Overages Allowed",
-            "description": "Whether requests above `included_requests` are served and billed per request."
-          },
-          "overage_requests_limit": {
-            "type": "integer",
-            "title": "Overage Requests Limit",
-            "description": "Most requests billed per request in one period, on top of the included ones."
-          },
-          "overage_price_per_request": {
-            "type": "string",
-            "title": "Overage Price Per Request",
-            "description": "Price of one request above the included amount, EUR."
-          },
-          "currency": {
-            "type": "string",
-            "title": "Currency",
-            "description": "Currency of every amount.",
-            "default": "EUR"
-          }
-        },
-        "type": "object",
-        "required": [
-          "monthly_fee",
-          "included_requests",
-          "overages_allowed",
-          "overage_requests_limit",
-          "overage_price_per_request"
-        ],
-        "title": "UsagePlan"
-      },
-      "UsagePeriod": {
-        "properties": {
-          "start": {
-            "type": "string",
-            "title": "Start",
-            "description": "Start of the current billing period (ISO 8601, UTC)."
-          },
-          "end": {
+          "daily_limit": {
             "anyOf": [
               {
                 "type": "string"
@@ -26365,15 +26565,12 @@
                 "type": "null"
               }
             ],
-            "title": "End",
-            "description": "End of the current billing period (ISO 8601, UTC). `null` on the free plan, whose quota is granted once."
+            "title": "Daily Limit",
+            "description": "Your own daily spending limit, EUR. `null` when not set."
           }
         },
         "type": "object",
-        "required": [
-          "start"
-        ],
-        "title": "UsagePeriod"
+        "title": "UsageBudget"
       },
       "UsageNumbers": {
         "properties": {
@@ -26434,21 +26631,14 @@
         ],
         "title": "UsageNumbers"
       },
-      "UsageBudget": {
+      "UsagePeriod": {
         "properties": {
-          "monthly_limit": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Monthly Limit",
-            "description": "Your own monthly spending limit, EUR. `null` when not set."
+          "start": {
+            "type": "string",
+            "title": "Start",
+            "description": "Start of the current billing period (ISO 8601, UTC)."
           },
-          "daily_limit": {
+          "end": {
             "anyOf": [
               {
                 "type": "string"
@@ -26457,12 +26647,152 @@
                 "type": "null"
               }
             ],
-            "title": "Daily Limit",
-            "description": "Your own daily spending limit, EUR. `null` when not set."
+            "title": "End",
+            "description": "End of the current billing period (ISO 8601, UTC). `null` on the free plan, whose quota is granted once."
           }
         },
         "type": "object",
-        "title": "UsageBudget"
+        "required": [
+          "start"
+        ],
+        "title": "UsagePeriod"
+      },
+      "UsagePlan": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name",
+            "description": "Plan name."
+          },
+          "monthly_fee": {
+            "type": "string",
+            "title": "Monthly Fee",
+            "description": "Fixed fee per billing period, EUR. `0.00` on pay-as-you-go and free plans."
+          },
+          "included_requests": {
+            "type": "integer",
+            "title": "Included Requests",
+            "description": "Requests the plan includes without a per-request charge. 0 on pay-as-you-go."
+          },
+          "overages_allowed": {
+            "type": "boolean",
+            "title": "Overages Allowed",
+            "description": "Whether requests above `included_requests` are served and billed per request."
+          },
+          "overage_requests_limit": {
+            "type": "integer",
+            "title": "Overage Requests Limit",
+            "description": "Most requests billed per request in one period, on top of the included ones."
+          },
+          "overage_price_per_request": {
+            "type": "string",
+            "title": "Overage Price Per Request",
+            "description": "Price of one request above the included amount, EUR."
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Currency of every amount.",
+            "default": "EUR"
+          }
+        },
+        "type": "object",
+        "required": [
+          "monthly_fee",
+          "included_requests",
+          "overages_allowed",
+          "overage_requests_limit",
+          "overage_price_per_request"
+        ],
+        "title": "UsagePlan"
+      },
+      "UsageResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "Key status: `active`, `overage`, `quota_exceeded`, `budget_exceeded`, `credit_limit_exceeded`, `payment_failed` or `no_subscription`."
+          },
+          "plan": {
+            "$ref": "#/components/schemas/UsagePlan"
+          },
+          "billing_period": {
+            "$ref": "#/components/schemas/UsagePeriod"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/UsageNumbers"
+          },
+          "budget": {
+            "$ref": "#/components/schemas/UsageBudget"
+          },
+          "coupon_requests_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coupon Requests Remaining",
+            "description": "Prepaid coupon requests left. Present only while a coupon has credit; they are spent before the plan."
+          },
+          "generated_at": {
+            "type": "string",
+            "title": "Generated At",
+            "description": "When these figures were read (ISO 8601, UTC). They refresh about once a minute."
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "plan",
+          "billing_period",
+          "usage",
+          "budget",
+          "generated_at"
+        ],
+        "title": "UsageResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     },
     "securitySchemes": {

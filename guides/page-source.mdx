@@ -113,6 +113,13 @@ curl -X POST "https://api.scrapeunblocker.com/getPageSource" \
 Full action reference, limits and the `422` failure shape are in
 [browser steps and element discovery](/guides/browser-steps).
 
+### `screenshot`
+
+`screenshot=true` answers with an image of the rendered page (`image/png`, or
+`image/jpeg` with `screenshot_format=jpeg`) instead of HTML;
+`screenshot_full_page=true` captures the whole page. It runs after `steps`. See
+[screenshots](/guides/screenshots).
+
 ### `capture_xhr`
 
 When the page loads its data from its own JSON API, `capture_xhr=<URL fragment>`
