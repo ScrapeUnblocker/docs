@@ -88,6 +88,8 @@ for result in serp["organic"].as_array().into_iter().flatten() {
 
 `.full_urls(true)` waits until every result has its real URL (up to about 40 seconds longer, billed the same). See [`full_urls`](/guides/serp-scraping#full-urls).
 
+`.language("de")` searches with Google in that language (Google ranks by it too; English when omitted; SDK 0.26.0 or later). See [`language`](/guides/serp-scraping#language).
+
 ## Capture cookies and the proxy used
 
 ```rust

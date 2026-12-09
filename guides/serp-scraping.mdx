@@ -97,13 +97,20 @@ const data = await res.json();
   "knowledgeGraph": null,
   "topStories": [],
   "videos": [ ... ],
+  "shortVideos": [],
+  "images": [],
+  "discussions": [],
   "localResults": [],
+  "relatedWebsites": [],
+  "hotels": [],
   "shoppingResults": [],
+  "sponsoredProducts": [],
   "spellingCorrection": null
 }
 ```
 
-Every response carries `keyword`, `proxyCountry`, `totalResults`, the count
+Every response carries `keyword`, `proxyCountry`, `language` (the interface
+language used, see [`language`](#language)), `totalResults`, the count
 fields (`topAdsCount`, `bottomAdsCount`, `organicResultsCount`,
 `resultsCollected`), `pagesFetched` (how many result pages were rendered - this
 is how many API requests the call was billed, see [`pages_to_check`](#pages-to-check)),
@@ -198,7 +205,8 @@ the page is captured, the field is `null`.
 
 The first results page also returns Google's other blocks. Each is an empty
 list (`[]`) or `null` when the search has none - which blocks Google shows
-depends on the query and the country.
+depends on the query, the country and the language. Every block is read the
+same way whatever [`language`](#language) the page is in.
 
 | Field | What it holds |
 | --- | --- |
@@ -207,9 +215,15 @@ depends on the query and the country.
 | `relatedSearchLinks` | The same searches as `query` with the Google search `url` for it, in the same order. |
 | `knowledgeGraph` | The knowledge panel of an entity search: `title`, `subtitle`, `description`, `source` (`name`, `url`) and `attributes`, the panel's labelled facts. |
 | `topStories` | News cards: `title`, `url`, `source` (publisher), `date` as shown, `publishedAt` (ISO time), `position`. |
-| `videos` | Video cards: `title`, `url`, `platform`, `channel`, `date`, `duration`, `position`. |
-| `localResults` | The map pack: the same fields as [Google Local](/plugins/google-local) (`name`, `rating`, `reviews`, `category`, `address`, `phone`, `website`, `hours`, ...). |
+| `videos` | The "Videos" block and single video results: `title`, `url`, `platform`, `channel`, `date`, `duration`, `views` (as Google prints it, e.g. `14M views`, or `null`), `position`. |
+| `shortVideos` | The "Short videos" carousel (YouTube Shorts, Instagram, Facebook, TikTok...): `title`, `url`, `platform`, `channel`, `duration`, `position`. |
+| `images` | The "Images" block: `title`, `url` (the page the image is on), `source` (the site's name), `imageUrl` (the full image, or `null`), `position`. |
+| `discussions` | Social posts and forum threads ("What people are saying", "Discussions and forums"): `title`, `url`, `platform`, `author`, `date`, `publishedAt` (ISO time), `engagement` (e.g. `5.1K+ likes`), `duration` for a video post, `position`. |
+| `localResults` | The map pack: the same fields as [Google Local](/plugins/google-local) (`name`, `rating`, `reviews`, `category`, `address`, `phone`, `website`, `hours`, ...). A compact pack (common outside the US) shows no phone or website, so those are `null`. |
+| `relatedWebsites` | The "Related websites" unit: `title`, `url`, `domain`, `source` (the site as shown), and `category`, `address`, `phone`, `rating` when the card shows them, `position`. |
+| `hotels` | The hotel pack: `name`, `price`, `priceRaw`, `currency`, `rating`, `ratingMax` (5 on Google, 10 on some booking sites), `reviews`, `stars`, `source` (the booking site, or `null` for Google's own pack), `url`, `position`. |
 | `shoppingResults` | Product cards: `title`, `price`, `priceRaw`, `currency`, `currencyCode`, `merchant`, `rating`, `reviewCount`, Google's product ids, `position`. |
+| `sponsoredProducts` | Shopping ads ("Sponsored products"): the same fields as `shoppingResults` plus `domain`. `url` is `null`: an ad links through Google's click tracker, and following it would bill the advertiser. |
 | `spellingCorrection` | `type` (`showing_results_for`, `including_results_for` or `did_you_mean`) and `query` when Google corrected or questioned the query. |
 
 A real knowledge panel, trimmed, for `keyword=barack obama`:
@@ -229,6 +243,10 @@ A real knowledge panel, trimmed, for `keyword=barack obama`:
   }
 }
 ```
+
+By default the links of `videos`, `shortVideos`, `discussions` and
+`relatedWebsites` cards are Google's redirect links, which still open the page;
+with [`full_urls=true`](#full-urls) they are followed to the real page as well.
 
 <Note>
   `topAds` and `bottomAds` cover the paid units wherever Google puts them,
@@ -268,7 +286,27 @@ get the site's home page as `url`. With `full_urls=true` the call waits for
 all of them and takes up to about 40 seconds longer, so allow a client timeout
 of at least 120 seconds. Use it when you need the exact page of every result
 (to open, cite or rank-track it); leave it off when titles, snippets and the
-top results are enough. Billed the same either way.
+top results are enough. With `full_urls=true` the links of the video, short
+video, discussion and related-website cards are followed too, after the
+results' own. Billed the same either way.
+
+### `language`
+
+The language of the Google interface, as a language code: `de`, `fr`, `es`,
+`pt-BR`, `zh-TW` (Google's `hl`). English when omitted.
+
+```bash
+curl -X POST "https://api.scrapeunblocker.com/serpApi?keyword=netflix&proxy_country=de&language=de" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY"
+```
+
+It is more than the labels around the results: Google ranks by it too. For
+`keyword=netflix` from Germany, the English interface returns the English
+Wikipedia article and the brand's US accounts; `language=de` returns
+`de.wikipedia.org` and `instagram.com/netflixde`, what a German user sees. Set
+it together with [`proxy_country`](#proxy_country) to see a market the way its
+users do. The response's `language` field says which language was used. A
+value that is not a language code answers `422`.
 
 ### `proxy_country`
 

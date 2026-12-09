@@ -3,6 +3,26 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-09" description="/serpApi: language parameter, more blocks of the results page">
+  **[`/serpApi`](/guides/serp-scraping)** takes a new `language` parameter
+  (Google's `hl`: `de`, `fr`, `pt-BR`...; English when omitted). Google ranks
+  by it too, so `language=de` with `proxy_country=de` returns what a German user
+  sees. The response says which `language` was used.
+
+  The first page now also returns `shortVideos`, `images`, `discussions` (social
+  posts and forum threads), `relatedWebsites`, `hotels` and `sponsoredProducts`
+  (shopping ads), and `videos` carry `views`. Videos, the local pack, product
+  cards, spelling corrections and organic star ratings are read in any
+  interface language and in the newer results layout Google serves, where
+  `videos` and non-English local packs used to come back empty.
+  `full_urls=true` now also follows the links of video, short video,
+  discussion and related-website cards. See
+  [Other blocks on the page](/guides/serp-scraping#other-blocks-on-the-page).
+
+  SDKs 0.26.0 take `language` in `serp`; the MCP servers pass it through the
+  `google_search` tool.
+</Update>
+
 <Update label="2026-12-08" description="Google Local: up to 10 result pages in one call">
   **[Google Local](/plugins/google-local)** takes a new `pages` parameter
   (`1`-`10`, default `1`): the plugin walks that many result pages, ~20
