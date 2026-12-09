@@ -3,6 +3,16 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-09" description="getPageSource: Skyscanner route pages, fewer false blocks">
+  - **Skyscanner flight route pages** without a date
+    (`/transport/flights/nyca/lond/`) are served by [`getPageSource`](/guides/page-source).
+    Only a dated flights search still points at the [flights plugin](/plugins/skyscanner).
+  - **Fewer real pages taken for blocks.** Hotel pages on booking.com and pages
+    that keep a hidden captcha element in their markup now come back as pages,
+    and a few challenge and region-block pages that used to return `200` are
+    now treated as blocks, so the call keeps trying other routes.
+</Update>
+
 <Update label="2026-12-09" description="Google Lens: exact matches, fewer failed searches">
   **[Google Lens](/plugins/google-lens)** takes a new `tab` parameter:
   `tab=exact` returns Lens's Exact matches - the pages that use this same image
