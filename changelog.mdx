@@ -3,6 +3,24 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-09" description="Google Lens: exact matches, fewer failed searches">
+  **[Google Lens](/plugins/google-lens)** takes a new `tab` parameter:
+  `tab=exact` returns Lens's Exact matches - the pages that use this same image
+  at any size or crop - in `exactMatches`, with each page's real URL, its site,
+  the image size there and the date or price Google shows. `full_urls=true`
+  waits longer for the last few URLs. An image no other page uses comes back
+  as `200` with an empty `exactMatches`. See [Exact matches](/plugins/google-lens#exact-matches).
+
+  The visual tab also fails less: Lens now opens with an AI answer, and for
+  many images (explicit ones above all) Google declines to show matches on one
+  try and shows them on the next. A declined try now ends in about two seconds
+  and the call tries again, up to six times, so more calls return matches and a
+  successful one takes about six seconds instead of fifteen.
+
+  SDKs 0.27.0 take `tab` and `full_urls` (`fullUrls` in Node.js) in
+  `google_lens` / `googleLens`; the MCP servers pass them through.
+</Update>
+
 <Update label="2026-12-09" description="/serpApi: language parameter, more blocks of the results page">
   **[`/serpApi`](/guides/serp-scraping)** takes a new `language` parameter
   (Google's `hl`: `de`, `fr`, `pt-BR`...; English when omitted). Google ranks

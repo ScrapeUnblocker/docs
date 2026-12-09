@@ -1,10 +1,12 @@
 ---
 title: "Google Lens plugin"
-description: "Google Lens visual search as clean JSON - give an image URL and get the visual matches (page, site, matching image, size, and price for product matches), what Lens recognised in the image, and Google's own description of it."
+description: "Google Lens visual search as clean JSON - give an image URL and get the visual matches (page, site, matching image, size, and price for product matches) or the exact matches (the pages that use the same image), what Lens recognised in the image, and Google's own description of it."
 sidebarTitle: "Google Lens"
 ---
 
 The **Google Lens** plugin runs a Google Lens search for an image and returns the results as structured JSON. Give it the public URL of an image - a product photo, a landmark, a logo - and it returns the **visual matches** Lens finds (usually around 60): the page each match is on, its site and domain, the matching image with its size and thumbnail, and, for product matches, the price and currency (plus the product name, brand and description when Google has them) and the price text, rating and review count as the tile shows them.
+
+With `tab=exact` it returns Lens's **Exact matches** instead: the pages that use this same image, at any size or crop - see [Exact matches](#exact-matches) below.
 
 The response also carries `relatedSearches` - what Lens recognised in the image, such as `Eiffel Tower` with its Knowledge Graph id - and `aiOverview`, Google's own description of the image when it is ready in time (else `null`). Google fetches the image itself, so the URL must be publicly reachable. No Google account or API key is involved. To search images by keyword instead, use [Google Images](/plugins/google-images).
 
@@ -28,7 +30,9 @@ POST /images/google-lens
 | `proxy_country` | no | Country the request is sent from (ISO-2, e.g. `DE`, `FR`). Shopping matches and prices follow the country Google sees the request from. A `US` request is served from a non-US exit (see the note above). |
 | `gl` | no | Google market override (ISO-2). Default: `proxy_country`, else `us`. |
 | `hl` | no | Google UI language, e.g. `en`, `de`. Default `en`. |
-| `max_results` | no | Cap on the visual matches returned, `1`-`100`. Default: all (usually around 60). |
+| `max_results` | no | Cap on the matches returned, `1`-`100`. Default: all up to `100` (usually around 60 visual matches). |
+| `tab` | no | `visual` (default) - the visual matches; `exact` - the [exact matches](#exact-matches), the pages that use this same image. |
+| `full_urls` | no | With `tab=exact`: wait longer for the matches' real page URLs (up to about 40 seconds more). Without it a few matches may come back with a Google redirect link as `url` and `domain` `null`. Default `false`. Billed the same. |
 
 <CodeGroup>
 ```bash cURL
@@ -76,7 +80,7 @@ result = su.google_lens(image, max_results: 5)
 
 In cURL the image URL goes in the query string, so URL-encode it; the SDKs do that for you.
 
-Each search is billed as one request. A `502` (no visual matches) is not billed.
+Each search is billed as one request. A `502` (no matches) is not billed.
 
 ### Response
 
@@ -85,6 +89,7 @@ Each search is billed as one request. A `502` (no visual matches) is not billed.
   "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/500px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg",
   "hl": "en",
   "gl": "us",
+  "tab": "visual",
   "proxyCountry": "HR",
   "resultsCollected": 5,
   "visualMatches": [
@@ -157,18 +162,94 @@ Each search is billed as one request. A `502` (no visual matches) is not billed.
 | `proxyCountry` | The country that served the call, which shopping matches and prices follow. |
 | `resultsCollected` | Number of visual matches returned. |
 
+## Exact matches
+
+`tab=exact` returns Lens's **Exact matches** tab: the pages that use this same image - the same photo at another size, cropped or re-encoded - rather than images that only look alike. Use it to find where your own image has been copied or reposted.
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://api.scrapeunblocker.com/images/google-lens?url=https%3A%2F%2Fupload.wikimedia.org%2Fwikipedia%2Fcommons%2F4%2F47%2FPNG_transparency_demonstration_1.png&tab=exact&max_results=20" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY"
+```
+
+```python Python
+result = su.google_lens(image, tab="exact", max_results=20)
+```
+
+```ts Node.js
+const result = await su.googleLens(image, { tab: "exact", maxResults: 20 });
+```
+
+```php PHP
+$result = $su->googleLens($image, ['tab' => 'exact', 'max_results' => 20]);
+```
+
+```ruby Ruby
+result = su.google_lens(image, tab: "exact", max_results: 20)
+```
+</CodeGroup>
+
+```json
+{
+  "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png",
+  "hl": "en",
+  "gl": "us",
+  "tab": "exact",
+  "proxyCountry": "FR",
+  "totalMatches": 400,
+  "resultsCollected": 20,
+  "exactMatches": [
+    {
+      "title": "Dice - Sticker | TeePublic",
+      "url": "https://www.teepublic.com/sticker/1975660-dice",
+      "domain": "teepublic.com",
+      "source": "TeePublic",
+      "date": null,
+      "priceText": "$3.15",
+      "width": 1200,
+      "height": 630,
+      "thumbnailUrl": null,
+      "position": 1
+    },
+    {
+      "title": "PNG - PixarBot's Nextbots Wiki - Fandom",
+      "url": "https://pixarbots-nextbots.fandom.com/wiki/PNG",
+      "domain": "pixarbots-nextbots.fandom.com",
+      "source": "Fandom",
+      "date": "4 Jan 2025",
+      "priceText": null,
+      "width": 755,
+      "height": 755,
+      "thumbnailUrl": "https://encrypted-tbn0.gstatic.com/images?q=tbn:...",
+      "position": 2
+    }
+  ]
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `exactMatches` | The pages that use the image, in Lens order. Each has `title`, `url` (the page), `domain`, `source` (site name), `date` (when Google shows one), `priceText` (on product pages), `width` and `height` (the image's size on that page), `thumbnailUrl` (`null` for the first few, which Google sends inline) and `position`. |
+| `totalMatches` | How many exact matches the tab lists; `exactMatches` holds up to `max_results` of them. |
+| `resultsCollected` | Number of exact matches returned. |
+
+The page URLs sit behind Google redirect links that Google releases a few at a time. The call follows them for you; a match whose link did not come in time keeps the Google link as `url` and has `domain` `null`. Pass `full_urls=true` to wait longer for them. An exact search takes about 10-40 seconds, plus up to about 40 with `full_urls`.
+
+When Lens finds no other page using the image, the answer is `200` with an empty `exactMatches` (`totalMatches: 0`), billed like any search. That is Lens's own answer about the image, read from the English page, so with an `hl` other than `en` it comes back as a `502` instead.
+
 ## Errors
 
 | Status | Meaning |
 | --- | --- |
 | `400` | Invalid parameters, or the image URL is unusable (it answers `404`, or is a web page instead of an image). Plain-text message. |
 | `403` | Google kept answering with a CAPTCHA after retries. Try another `proxy_country`. |
-| `502` | No visual matches: Google could not fetch the image, the request was blocked, or the call did not finish in time. Not billed. Retry. |
+| `502` | No matches: Google declined to process the image (it does for many explicit images on the visual tab), could not fetch it, the request was blocked, or the call did not finish in time. Not billed. Retry. |
 | `503` | No proxy exit was free for this market. Retry, or pick another `proxy_country`. |
 
 ## What you can build
 
 - **Find where an image appears** - list the pages and sites that use a product photo, a logo or artwork.
+- **Find copies of your own content** - with `tab=exact`, the pages that repost the same photo, for takedowns and brand protection.
 - **Visual product search** - turn a product photo into shopping matches with prices for a market.
 - **Counterfeit and reseller monitoring** - spot shops reusing your product images.
 - **Image recognition** - get what Lens recognises in an image (landmarks, products, brands) with its Knowledge Graph id.
