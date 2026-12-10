@@ -21,10 +21,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The page to fetch, a full `http(s)://` URL. URL-encode it when it has its own query string. Google search URLs answer 400: use `/serpApi`.",
+              "description": "The page to fetch, a full `http(s)://` URL. URL-encode it when it has its own query string. A Google search URL (`google.<tld>/search`) returns the first results page's HTML; for structured results use `/serpApi`.",
               "title": "Url"
             },
-            "description": "The page to fetch, a full `http(s)://` URL. URL-encode it when it has its own query string. Google search URLs answer 400: use `/serpApi`."
+            "description": "The page to fetch, a full `http(s)://` URL. URL-encode it when it has its own query string. A Google search URL (`google.<tld>/search`) returns the first results page's HTML; for structured results use `/serpApi`."
           },
           {
             "name": "proxy_country",

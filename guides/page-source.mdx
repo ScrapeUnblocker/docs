@@ -57,16 +57,18 @@ ScrapeUnblocker keeps a per-domain success history and picks the cheapest path t
 
 You don't pick the route. It's chosen automatically per request based on what has worked for that domain.
 
-<Warning>
-  **Google search URLs are not accepted here.** A `getPageSource` request whose
-  URL is a Google search - a `google.<tld>/search` path, or a `google.<tld>`
-  homepage carrying a `q=` query - returns **HTTP 400** with a plain-text body
-  directing you to the dedicated SERP endpoint: `POST
-  /serpApi?keyword=<term>` (optionally `&proxy_country=<ISO2>`). Google search
-  moved to its own endpoint, which returns structured JSON instead of raw HTML -
-  see [Google SERP scraping](/guides/serp-scraping). Other Google URLs (Maps,
-  etc.) still pass through `getPageSource` normally.
-</Warning>
+<Note>
+  **Google search URLs return the results page.** A `getPageSource` request whose
+  URL is a Google search path - `google.<tld>/search?q=...` - returns the first
+  results page's HTML, rendered by the same engine as
+  [`/serpApi`](/guides/serp-scraping). For structured JSON (organic results, ads,
+  the AI overview) or more than one page, use `POST /serpApi?keyword=<term>`. A
+  Google search call that asks for more than the HTML (`parsed_data`, `markdown`,
+  `steps`, `get_cookies`, `get_headers`, `list_elements`, `capture_xhr`,
+  screenshots), or a `google.<tld>` homepage carrying `q=`, still answers **HTTP
+  400** pointing at `/serpApi`. Other Google URLs (Maps, etc.) pass through
+  `getPageSource` normally.
+</Note>
 
 ## Useful parameters
 
@@ -144,7 +146,7 @@ When you add `parsed_data=true`, `get_cookies=true`, `get_headers=true` or `capt
 
 | Code | Meaning |
 | --- | --- |
-| `400` | Invalid URL, unsupported scheme, or a Google search URL - use [`/serpApi`](/guides/serp-scraping) instead |
+| `400` | Invalid URL, unsupported scheme, or a Google search call that asks for more than the HTML - use [`/serpApi`](/guides/serp-scraping) instead |
 | `403` | Every bypass path was blocked - try `proxy_country` or wait |
 | `503` | No capacity on our side right now - retry with backoff (not billed) |
 | `422` | One of your parameters failed validation |

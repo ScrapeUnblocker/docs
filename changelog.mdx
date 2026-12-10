@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-10" description="getPageSource: Google search URLs return the results page">
+  A [`getPageSource`](/guides/page-source) call for a Google search URL
+  (`google.<tld>/search?q=...`) now returns the first results page's HTML,
+  rendered by the [`serpApi`](/guides/serp-scraping) engine, instead of a 400
+  pointing at `/serpApi`. Use `/serpApi` for structured results; a Google search
+  call that asks for more than the HTML (`parsed_data`, `steps` and the like)
+  still answers 400.
+</Update>
+
 <Update label="2026-12-10" description="serpApi: wait_after_load is capped at 30 seconds">
   [`serpApi`](/guides/serp-scraping) `wait_after_load` now waits at most 30
   seconds; a larger value is treated as 30 rather than refused, so a call that
