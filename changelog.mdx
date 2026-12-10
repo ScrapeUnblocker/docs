@@ -3,6 +3,12 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-10" description="serpApi: wait_after_load is capped at 30 seconds">
+  [`serpApi`](/guides/serp-scraping) `wait_after_load` now waits at most 30
+  seconds; a larger value is treated as 30 rather than refused, so a call that
+  sends more keeps working and simply returns sooner.
+</Update>
+
 <Update label="2026-12-10" description="Sticky sessions: screenshots and XHR capture try another IP">
   A [`screenshot`](/guides/screenshots) or [`capture_xhr`](/guides/xhr-capture)
   call with a [`session`](/guides/sticky-sessions) and without `steps` is now

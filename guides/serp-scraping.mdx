@@ -355,7 +355,8 @@ the JSON response carries two extra fields so you know it happened:
 
 ### `wait_after_load`
 
-Extra seconds to wait before extraction, on top of the wait we already do.
+Extra seconds to wait before extraction, on top of the wait we already do, up to
+30: a larger value is treated as 30.
 
 You should not normally need it: extraction waits for the paid units to finish
 arriving before reading the page, so ads are not missed because of timing. Reach

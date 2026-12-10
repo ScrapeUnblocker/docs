@@ -287,11 +287,11 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "description": "Extra seconds to wait before extraction, on top of our own wait. Rarely needed.",
+              "description": "Extra seconds to wait before extraction, on top of our own wait, at most 30: a larger value is treated as 30. Rarely needed.",
               "default": 0,
               "title": "Wait After Load"
             },
-            "description": "Extra seconds to wait before extraction, on top of our own wait. Rarely needed."
+            "description": "Extra seconds to wait before extraction, on top of our own wait, at most 30: a larger value is treated as 30. Rarely needed."
           },
           {
             "name": "captcha_pause",
