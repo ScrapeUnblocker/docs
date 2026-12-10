@@ -61,7 +61,8 @@ await writeFile("page.png", Buffer.from(await res.arrayBuffer()));
 | `screenshot_full_page` | `false` | `true` captures the whole scrollable page instead of the visible window. The page is scrolled once first, so images that load on scroll are on it. A page taller than 16,000 px is cut there. |
 | `screenshot_format` | `png` | `png` (lossless) or `jpeg` (smaller files). A PNG over 10 MB is returned as a JPEG. |
 
-They combine with `proxy_country`, `steps` and `session`. Combining
+They combine with `proxy_country`, `steps` and `session` (the screenshot is
+taken over the session's IP; see [Sticky sessions](/guides/sticky-sessions)). Combining
 `screenshot=true` with `parsed_data`, `markdown`, `list_elements`,
 `get_cookies`, `get_headers` or `capture_xhr` is a `422`: each of those returns
 its own format.

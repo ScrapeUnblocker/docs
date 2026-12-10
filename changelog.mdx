@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-10" description="Sticky sessions: screenshots and XHR capture try another IP">
+  A [`screenshot`](/guides/screenshots) or [`capture_xhr`](/guides/xhr-capture)
+  call with a [`session`](/guides/sticky-sessions) and without `steps` is now
+  retried like a plain session call: when the session's IP cannot get the page,
+  another IP answers, the response carries `X-Session-Changed: true` and the
+  session moves to that IP. Before, such a call tried only the session's IP and
+  ended in a free block. Calls with `steps` still run once on the session's IP.
+</Update>
+
 <Update label="2026-12-09" description="getPageSource: Skyscanner route pages, fewer false blocks">
   - **Skyscanner flight route pages** without a date
     (`/transport/flights/nyca/lond/`) are served by [`getPageSource`](/guides/page-source).
