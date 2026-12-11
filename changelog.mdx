@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-11" description="serpApi: language takes only languages Google offers">
+  [`serpApi`](/guides/serp-scraping) `language` now answers `422` (free, with
+  the list of accepted codes) for a code Google Search does not offer, such as
+  `xx` or `zz-ZZ`. Google does not refuse
+  such a code but quietly shows some other language, and the response used to
+  report the code as the language used. Every interface language Google offers
+  is accepted, with or without a region (`de-AT`), including `es-419`, which was
+  refused before. The list is in
+  [`language`](/guides/serp-scraping#language).
+</Update>
+
 <Update label="2026-12-10" description="getPageSource: Google search URLs return the results page">
   A [`getPageSource`](/guides/page-source) call for a Google search URL
   (`google.<tld>/search?q=...`) now returns the first results page's HTML,

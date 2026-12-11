@@ -293,7 +293,7 @@ results' own. Billed the same either way.
 ### `language`
 
 The language of the Google interface, as a language code: `de`, `fr`, `es`,
-`pt-BR`, `zh-TW` (Google's `hl`). English when omitted.
+`pt-BR`, `zh-TW`, `es-419` (Google's `hl`). English when omitted.
 
 ```bash
 curl -X POST "https://api.scrapeunblocker.com/serpApi?keyword=netflix&proxy_country=de&language=de" \
@@ -305,8 +305,23 @@ It is more than the labels around the results: Google ranks by it too. For
 Wikipedia article and the brand's US accounts; `language=de` returns
 `de.wikipedia.org` and `instagram.com/netflixde`, what a German user sees. Set
 it together with [`proxy_country`](#proxy_country) to see a market the way its
-users do. The response's `language` field says which language was used. A
-value that is not a language code answers `422`.
+users do. The response's `language` field says which language was used.
+
+Accepted values, exactly the interface languages Google Search offers:
+
+- a code from the list below: `de`, `fil`, `pt-BR`, `sr-Latn`, `es-419`, `zh-TW`...
+- any of them with a region added: `de-AT`, `en-GB`, `fr-CA` (Google shows
+  that language);
+- the older codes Google still maps onto the list: `he`, `tl`, `nb`, `in`, `jv`.
+
+Case does not matter, and `_` may stand for `-` (`pt_br` is `pt-BR`). Anything
+else, such as `xx` or `zz-ZZ`, answers `422` with the accepted codes, and is not
+billed. Google does not refuse a code it does not know but quietly shows some
+other language, so the results would not be in the language you asked for.
+
+<Accordion title="All accepted language codes">
+  `ach`, `af`, `ak`, `am`, `ar`, `az`, `ban`, `be`, `bem`, `bg`, `bn`, `br`, `bs`, `ca`, `ceb`, `chr`, `ckb`, `co`, `crs`, `cs`, `cy`, `da`, `de`, `ee`, `el`, `en`, `eo`, `es`, `es-419`, `et`, `eu`, `fa`, `fi`, `fil`, `fo`, `fr`, `fy`, `ga`, `gaa`, `gd`, `gl`, `gn`, `gu`, `ha`, `haw`, `hi`, `hr`, `ht`, `hu`, `hy`, `ia`, `id`, `ig`, `is`, `it`, `iw`, `ja`, `jw`, `ka`, `kg`, `kk`, `km`, `kn`, `ko`, `kri`, `ky`, `la`, `lg`, `ln`, `lo`, `loz`, `lt`, `lua`, `lv`, `mfe`, `mg`, `mi`, `mk`, `ml`, `mn`, `mr`, `ms`, `mt`, `my`, `ne`, `nl`, `nn`, `no`, `nso`, `ny`, `nyn`, `oc`, `om`, `or`, `pa`, `pcm`, `pl`, `ps`, `pt-BR`, `pt-PT`, `qu`, `rm`, `rn`, `ro`, `ru`, `rw`, `sd`, `si`, `sk`, `sl`, `sn`, `so`, `sq`, `sr`, `sr-Latn`, `sr-ME`, `st`, `su`, `sv`, `sw`, `ta`, `te`, `tg`, `th`, `ti`, `tk`, `tn`, `to`, `tr`, `tt`, `tum`, `tw`, `ug`, `uk`, `ur`, `uz`, `vi`, `wo`, `xh`, `yi`, `yo`, `zh-CN`, `zh-TW`, `zu`
+</Accordion>
 
 ### `proxy_country`
 
@@ -397,7 +412,7 @@ quoted phrases, use the default view.
 | `403` | Google CAPTCHA after retries on multiple proxies. Try a different `proxy_country` or wait. |
 | `502` | Zero results with no "no results" notice on the page, on two separate fetches - an upstream block, not an empty search. Retry. |
 | `504` | SERP fetch timed out. Lower `pages_to_check` or retry. |
-| `422` | Missing `keyword` or invalid parameter range |
+| `422` | Missing `keyword`, a parameter out of range, or a `language` Google does not offer |
 
 A keyword Google genuinely has no results for is **not** an error: you get `200`
 with `resultsCollected: 0` and an empty `organic` array. This is normal for narrow
