@@ -324,7 +324,7 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Language of the Google interface, as a language code: `de`, `fr`, `pt-BR`, `zh-TW` (Google's `hl`). English when omitted. It is more than the labels: Google ranks by it too, so `language=de` with `proxy_country=de` returns what a German user sees (German Wikipedia, the brand's German accounts). The response says which language was used. A value that is not a language code answers 422.",
+              "description": "Language of the Google interface, as a language code: `de`, `fr`, `pt-BR`, `zh-TW`, `es-419` (Google's `hl`). English when omitted. It is more than the labels: Google ranks by it too, so `language=de` with `proxy_country=de` returns what a German user sees (German Wikipedia, the brand's German accounts). The response says which language was used. Any of the interface languages Google offers is accepted, with or without a region (`de-AT` is German); a code Google does not offer (`xx`, `zz-ZZ`) answers 422, since Google would silently show some other language. The SERP guide lists them.",
               "title": "Language"
             },
             "description": "Language of the Google interface, as a language code: `de`, `fr`, `pt-BR`, `zh-TW`, `es-419` (Google's `hl`). English when omitted. It is more than the labels: Google ranks by it too, so `language=de` with `proxy_country=de` returns what a German user sees (German Wikipedia, the brand's German accounts). The response says which language was used. Any of the interface languages Google offers is accepted, with or without a region (`de-AT` is German); a code Google does not offer (`xx`, `zz-ZZ`) answers 422, since Google would silently show some other language. The SERP guide lists them."
@@ -17098,6 +17098,368 @@
         ],
         "x-zeroclick-services": [
           "groceries"
+        ]
+      }
+    },
+    "/carhire/thrifty-quotes": {
+      "post": {
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "Get Thrifty UK car and van hire quotes",
+        "description": "Thrifty Car & Van Rental UK (thrifty.co.uk) quote for one trip as JSON: `pickup` and `return` (branch the site resolved, its code, date, time), `durationDays`, `currency` (GBP) and `vehicles`: `category`, `model` (example model, `orSimilar`), `vehicleCode`, `transmission`, `seats`, `doors`, `largeBags`, `smallBags`, `features`, `payOnPickupPrice`, `prepayPrice` (when offered), `excess`, `depositApplies` and `image`. A branch closed on that date answers 200 with `available: false`, no vehicles and the site's `message`.",
+        "operationId": "thrifty_quotes_carhire_thrifty_quotes_post",
+        "parameters": [
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pick-up branch (its name in any case: 'Heathrow Airport', 'York', 'Glasgow City'; a town with one branch, e.g. 'Leeds') or a UK postcode ('M1 1AE').",
+              "title": "Location"
+            },
+            "description": "Pick-up branch (its name in any case: 'Heathrow Airport', 'York', 'Glasgow City'; a town with one branch, e.g. 'Leeds') or a UK postcode ('M1 1AE')."
+          },
+          {
+            "name": "return_location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return branch or postcode when it differs from `location`.",
+              "title": "Return Location"
+            },
+            "description": "Return branch or postcode when it differs from `location`."
+          },
+          {
+            "name": "pickup_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pick-up date, YYYY-MM-DD.",
+              "title": "Pickup Date"
+            },
+            "description": "Pick-up date, YYYY-MM-DD."
+          },
+          {
+            "name": "pickup_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Pick-up time, HH:MM in 15-minute steps.",
+              "default": "10:00",
+              "title": "Pickup Time"
+            },
+            "description": "Pick-up time, HH:MM in 15-minute steps."
+          },
+          {
+            "name": "return_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return date, YYYY-MM-DD.",
+              "title": "Return Date"
+            },
+            "description": "Return date, YYYY-MM-DD."
+          },
+          {
+            "name": "return_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return time, HH:MM in 15-minute steps (default: the pick-up time).",
+              "title": "Return Time"
+            },
+            "description": "Return time, HH:MM in 15-minute steps (default: the pick-up time)."
+          },
+          {
+            "name": "vehicle_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Vehicle class filter: all, manual, automatic, prestige, estate_4x4, elite, people_carrier, van.",
+              "default": "all",
+              "title": "Vehicle Type"
+            },
+            "description": "Vehicle class filter: all, manual, automatic, prestige, estate_4x4, elite, people_carrier, van."
+          },
+          {
+            "name": "driver_age",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Main driver's age, 22-80.",
+              "default": 30,
+              "title": "Driver Age"
+            },
+            "description": "Main driver's age, 22-80."
+          },
+          {
+            "name": "promo_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Thrifty promotional code.",
+              "title": "Promo Code"
+            },
+            "description": "Thrifty promotional code."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON quote. `available: false` with `message` when Thrifty has no quote for that trip (branch closed that day).",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters, or Thrifty does not know the location."
+          },
+          "502": {
+            "description": "Blocked by Thrifty on every attempt, or no answer in time."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ScrapeUnblockerKey": []
+          }
+        ],
+        "x-zeroclick-services": [
+          "travel"
+        ]
+      }
+    },
+    "/carhire/avis-quotes": {
+      "post": {
+        "tags": [
+          "Plugins"
+        ],
+        "summary": "Get Avis Australia car hire quotes",
+        "description": "Avis Australia (avis.com.au) car hire quote for one trip as JSON: `pickup` and `return` (branch name, code, address, opening hours, date and time), `rentalDays`, `currency` (AUD) and `vehicles`: `carClass`, `category`, `model` (`orSimilar`), `description`, `transmission`, `seats`, `doors`, `largeBags`, `smallBags`, `features`, `availability` (available / on_request / unavailable), `payNow` and `payLater` (`total`, `baseRate`, `currency`), `savings`, `rateCode` and `image`. `notices`: the site's own warnings for the trip ({`code`, `message`}); a branch closed at those hours or sold out on those dates answers `available: false`, no vehicles and the reason in `notices`.",
+        "operationId": "avis_quotes_carhire_avis_quotes_post",
+        "parameters": [
+          {
+            "name": "pickup_location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pick-up branch: an airport code ('SYD'), an Avis location code or a place ('Sydney Airport', 'Melbourne CBD', 'Cairns'); the first branch avis.com.au suggests is used.",
+              "title": "Pickup Location"
+            },
+            "description": "Pick-up branch: an airport code ('SYD'), an Avis location code or a place ('Sydney Airport', 'Melbourne CBD', 'Cairns'); the first branch avis.com.au suggests is used."
+          },
+          {
+            "name": "return_location",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return branch when it differs from the pick-up.",
+              "title": "Return Location"
+            },
+            "description": "Return branch when it differs from the pick-up."
+          },
+          {
+            "name": "pickup_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pick-up date, YYYY-MM-DD.",
+              "title": "Pickup Date"
+            },
+            "description": "Pick-up date, YYYY-MM-DD."
+          },
+          {
+            "name": "pickup_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Pick-up time, HH:MM on the hour or half hour.",
+              "default": "10:00",
+              "title": "Pickup Time"
+            },
+            "description": "Pick-up time, HH:MM on the hour or half hour."
+          },
+          {
+            "name": "return_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return date, YYYY-MM-DD.",
+              "title": "Return Date"
+            },
+            "description": "Return date, YYYY-MM-DD."
+          },
+          {
+            "name": "return_time",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Return time, HH:MM on the hour or half hour (default: the pick-up time).",
+              "title": "Return Time"
+            },
+            "description": "Return time, HH:MM on the hour or half hour (default: the pick-up time)."
+          },
+          {
+            "name": "driver_age",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "description": "Main driver's age, 21-99 (25 = 25 or older).",
+              "default": 25,
+              "title": "Driver Age"
+            },
+            "description": "Main driver's age, 21-99 (25 = 25 or older)."
+          },
+          {
+            "name": "residency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Driver's country of residence, ISO-2.",
+              "default": "AU",
+              "title": "Residency"
+            },
+            "description": "Driver's country of residence, ISO-2."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON quote (`available: false` with `notices` when Avis has no vehicle for the trip).",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters, a location Avis does not know, or a trip Avis refuses (its error code is in the message)."
+          },
+          "502": {
+            "description": "Blocked by Avis on every attempt, or no answer in time."
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ScrapeUnblockerKey": []
+          }
+        ],
+        "x-zeroclick-services": [
+          "travel"
         ]
       }
     },

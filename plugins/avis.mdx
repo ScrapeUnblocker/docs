@@ -1,0 +1,153 @@
+---
+title: "Avis Australia Car Hire plugin"
+description: "Avis Australia car hire quotes as clean JSON - every vehicle class with model, seats, doors, luggage, features, availability and the pay-now and pay-later totals in AUD."
+sidebarTitle: "Avis Australia Car Hire"
+---
+
+The **Avis Australia** plugin returns the vehicles [avis.com.au](https://www.avis.com.au) offers for one trip as structured JSON. Give it a pick-up branch, airport or city and your dates, and it returns every vehicle class with its example model, transmission, seats, doors, luggage, features, availability, and the pay-now and pay-later totals in AUD, plus the branch's address and opening hours.
+
+Avis serves its prices from an API behind DataDome bot protection. The plugin handles that for you, so you do not need a browser, cookies or a session. One call is one quote, usually back in 1-3 seconds.
+
+## Endpoint
+
+```
+POST /carhire/avis-quotes
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `pickup_location` | yes | An airport code (`SYD`), an Avis location code, or a place (`Sydney Airport`, `Melbourne CBD`, `Cairns`). For a place, the first branch Avis suggests is used. |
+| `pickup_date` | yes | `YYYY-MM-DD`, from today up to 330 days ahead. |
+| `return_date` | yes | `YYYY-MM-DD`, after the pick-up. |
+| `pickup_time` | no | `HH:MM` on the hour or half hour. Default `10:00`. |
+| `return_time` | no | `HH:MM` on the hour or half hour. Default: the pick-up time. |
+| `return_location` | no | Return branch when it differs from the pick-up. |
+| `driver_age` | no | Main driver's age, `21`-`99`. Default `25` (25 or older). |
+| `residency` | no | Driver's country of residence, ISO-2. Default `AU`. |
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.scrapeunblocker.com/carhire/avis-quotes?pickup_location=SYD&pickup_date=2027-02-10&return_date=2027-02-13&pickup_time=10:00" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+r = requests.post(
+    "https://api.scrapeunblocker.com/carhire/avis-quotes",
+    params={
+        "pickup_location": "SYD",
+        "pickup_date": "2027-02-10",
+        "return_date": "2027-02-13",
+        "pickup_time": "10:00",
+    },
+    headers={"x-scrapeunblocker-key": "YOUR_API_KEY"},
+    timeout=150,
+)
+quote = r.json()
+```
+
+```ts Node.js
+const params = new URLSearchParams({
+  pickup_location: "SYD",
+  pickup_date: "2027-02-10",
+  return_date: "2027-02-13",
+  pickup_time: "10:00",
+});
+
+const res = await fetch(`https://api.scrapeunblocker.com/carhire/avis-quotes?${params}`, {
+  method: "POST",
+  headers: { "x-scrapeunblocker-key": "YOUR_API_KEY" },
+});
+const quote = await res.json();
+```
+
+</CodeGroup>
+
+## Response
+
+```json
+{
+  "available": true,
+  "pickup": {
+    "name": "Sydney Airport",
+    "code": "SYD",
+    "airport": true,
+    "address": "Terminal Building, Mascot, NS, 2020",
+    "country": "AU",
+    "hours": "Sun - Sat 6:00 AM - 11:00 PM",
+    "dateTime": "2027-02-10T10:00:00"
+  },
+  "return": {
+    "name": "Sydney Airport",
+    "code": "SYD",
+    "airport": true,
+    "address": "Terminal Building, Mascot, NS, 2020",
+    "country": "AU",
+    "hours": "Sun - Sat 6:00 AM - 11:00 PM",
+    "dateTime": "2027-02-13T10:00:00"
+  },
+  "rentalDays": 3,
+  "currency": "AUD",
+  "notices": [],
+  "vehicleCount": 25,
+  "vehicles": [
+    {
+      "carClass": "B",
+      "category": "Compact Auto",
+      "model": "Suzuki Swift",
+      "orSimilar": true,
+      "description": "Group B - Suzuki Swift or similar",
+      "transmission": "automatic",
+      "seats": 5,
+      "doors": 5,
+      "largeBags": 1,
+      "smallBags": 1,
+      "features": ["Radio", "Smartphone Connectivity", "Back-up Camera", "Air", "Air Bags", "Central Locking"],
+      "availability": "available",
+      "payNow": { "total": 336.77, "baseRate": 178.5, "currency": "AUD" },
+      "payLater": { "total": 375.35, "baseRate": 201.87, "currency": "AUD" },
+      "savings": 23.37,
+      "rateCode": "2I",
+      "image": "2021-suzuki-swift-gl-navigator-red.png"
+    }
+  ]
+}
+```
+
+### Vehicle fields
+
+| Field | Notes |
+| --- | --- |
+| `carClass` / `category` / `description` | Avis's class letter, class name and its own description. |
+| `model` / `orSimilar` | The example model Avis shows, and whether it is "or similar". |
+| `transmission` | `manual` or `automatic`. |
+| `seats` / `doors` / `largeBags` / `smallBags` | As Avis lists them for the class; `null` when Avis does not say. |
+| `features` | Equipment and notes Avis lists for the class. |
+| `availability` | `available`, `on_request` or `unavailable` (not offered for this trip). |
+| `payNow` / `payLater` | `total` and `baseRate` for the whole trip in AUD when you prepay or pay at the counter; `null` for a class with no rate. |
+| `savings` | How much paying now saves over paying later, in AUD. |
+| `rateCode` | Avis's rate code for the quote. |
+
+`pickup` and `return` carry the branch Avis resolved your location to, with its code, address, opening hours and the date and time.
+
+### When Avis has no vehicle
+
+A branch that is closed at those hours, a public holiday, or dates that are sold out answer `200` with `available: false`, no vehicles, and Avis's own reason in `notices` (`code` and `message`).
+
+### Errors
+
+| Status | When |
+| --- | --- |
+| `400` | Missing or invalid parameters, a location Avis does not know, or a trip Avis refuses (its error code is in the message). |
+| `502` | Avis blocked every attempt, or did not answer in time. Retry. |
+
+Only `200` responses are billed; a `400` or `502` costs nothing.
+
+## What you can build
+
+- **Rate monitoring** - track Avis prices for an airport and trip length over time.
+- **Price comparison** - put Avis next to other Australian rental companies for the same dates.
+- **Availability alerts** - watch for classes that sell out around holidays and events.

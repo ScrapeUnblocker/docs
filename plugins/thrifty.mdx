@@ -1,0 +1,151 @@
+---
+title: "Thrifty UK Car & Van Hire plugin"
+description: "Thrifty Car & Van Rental UK quotes as clean JSON - every vehicle class with model, seats, doors, luggage, pay-on-pick-up and prepay prices in GBP and the damage excess."
+sidebarTitle: "Thrifty UK Car Hire"
+---
+
+The **Thrifty UK** plugin returns the quote [thrifty.co.uk](https://www.thrifty.co.uk) shows for one trip as structured JSON. Give it a pick-up branch and your dates, and it returns every vehicle class Thrifty offers for that trip - example model, transmission, seats, doors, luggage, features, the pay-on-pick-up and prepay prices in GBP, and the damage excess.
+
+You do not need a browser or a session: Thrifty guards each quote with a one-time token that its own page earns, and the plugin handles that for every call. One call is one quote, usually back in about 2 seconds.
+
+## Endpoint
+
+```
+POST /carhire/thrifty-quotes
+```
+
+| Field | Required | Notes |
+| --- | --- | --- |
+| `location` | yes | Pick-up branch by name, in any case (`Heathrow Airport`, `York`, `Glasgow City`), a town with one branch (`Leeds`), or a UK postcode (`M1 1AE`). |
+| `pickup_date` | yes | `YYYY-MM-DD`, from today up to 365 days ahead. |
+| `return_date` | yes | `YYYY-MM-DD`, after the pick-up. |
+| `pickup_time` | no | `HH:MM` in 15-minute steps. Default `10:00`. |
+| `return_time` | no | `HH:MM` in 15-minute steps. Default: the pick-up time. |
+| `return_location` | no | Return branch or postcode when it differs from `location`. |
+| `vehicle_type` | no | `all` (default), `manual`, `automatic`, `prestige`, `estate_4x4`, `elite`, `people_carrier` or `van`. |
+| `driver_age` | no | Main driver's age, `22`-`80`. Default `30`. |
+| `promo_code` | no | A Thrifty promotional code. |
+
+<CodeGroup>
+
+```bash cURL
+curl -X POST "https://api.scrapeunblocker.com/carhire/thrifty-quotes?location=Heathrow%20Airport&pickup_date=2027-02-09&return_date=2027-02-12&vehicle_type=automatic&driver_age=35" \
+  -H "x-scrapeunblocker-key: YOUR_API_KEY"
+```
+
+```python Python
+import requests
+
+r = requests.post(
+    "https://api.scrapeunblocker.com/carhire/thrifty-quotes",
+    params={
+        "location": "Heathrow Airport",
+        "pickup_date": "2027-02-09",
+        "return_date": "2027-02-12",
+        "vehicle_type": "automatic",
+        "driver_age": 35,
+    },
+    headers={"x-scrapeunblocker-key": "YOUR_API_KEY"},
+    timeout=120,
+)
+quote = r.json()
+```
+
+```ts Node.js
+const params = new URLSearchParams({
+  location: "Heathrow Airport",
+  pickup_date: "2027-02-09",
+  return_date: "2027-02-12",
+  vehicle_type: "automatic",
+  driver_age: "35",
+});
+
+const res = await fetch(`https://api.scrapeunblocker.com/carhire/thrifty-quotes?${params}`, {
+  method: "POST",
+  headers: { "x-scrapeunblocker-key": "YOUR_API_KEY" },
+});
+const quote = await res.json();
+```
+
+</CodeGroup>
+
+## Response
+
+```json
+{
+  "available": true,
+  "message": null,
+  "pickup": { "location": "HEATHROW AIRPORT", "date": "2027-02-09", "time": "10:00", "code": "UK001" },
+  "return": { "location": "HEATHROW AIRPORT", "date": "2027-02-12", "time": "10:00", "code": "UK001" },
+  "durationDays": 3,
+  "currency": "GBP",
+  "vehicleCount": 21,
+  "vehicles": [
+    {
+      "vehicleCode": "A2",
+      "category": "Compact Auto",
+      "model": "VW Polo",
+      "orSimilar": true,
+      "transmission": "automatic",
+      "seats": 4,
+      "doors": 5,
+      "largeBags": 1,
+      "smallBags": 2,
+      "features": ["Climate Control", "Air Conditioning", "Bluetooth"],
+      "payOnPickupPrice": 151.62,
+      "prepayPrice": 113.82,
+      "excess": 1000.0,
+      "depositApplies": true,
+      "image": "https://www.thrifty.co.uk/thrifty/images/carslarge/135041793799324.jpg"
+    }
+  ]
+}
+```
+
+### Vehicle fields
+
+| Field | Notes |
+| --- | --- |
+| `vehicleCode` / `category` | Thrifty's class code and class name. |
+| `model` / `orSimilar` | The example model Thrifty shows, and whether it is "or similar". |
+| `transmission` | `manual` or `automatic`. |
+| `seats` / `doors` / `largeBags` / `smallBags` | As Thrifty lists them for the class. |
+| `features` | Equipment Thrifty lists, such as air conditioning or Bluetooth. |
+| `payOnPickupPrice` | Total for the trip in GBP when you pay at the counter. |
+| `prepayPrice` | Total for the trip in GBP when you prepay online, when Thrifty offers it. |
+| `excess` / `depositApplies` | Damage excess in GBP, and whether a deposit is taken. |
+
+`pickup` and `return` carry the branch Thrifty resolved your location to, its code, and the date and time.
+
+### When Thrifty has no quote
+
+A branch that is closed at those hours or on that day answers `200` with `available: false`, no vehicles and Thrifty's own reason:
+
+```json
+{
+  "available": false,
+  "message": "Please choose a return date when the location is open. AYLESBURY closed all day on Sunday.",
+  "vehicles": [],
+  "vehicleCount": 0,
+  "currency": "GBP"
+}
+```
+
+### Errors
+
+| Status | When |
+| --- | --- |
+| `400` | Missing or invalid parameters, or a location that is no Thrifty branch or UK postcode. The body says what to fix. |
+| `502` | Thrifty did not return a quote on any attempt, or did not answer in time. Retry. |
+
+Only `200` responses are billed; a `400` or `502` costs nothing.
+
+<Note>
+Thrifty itself does not quote some searches and shows its home page instead, which ends in a `502`: prestige, elite and people carriers for drivers under 25, and vans at branches that have none (Heathrow Airport, for example).
+</Note>
+
+## What you can build
+
+- **Rate monitoring** - track Thrifty's price for a branch, class and trip length over time.
+- **Price comparison** - put Thrifty next to other UK rental companies for the same dates.
+- **Van and fleet sourcing** - check van availability and prices across branches before booking.

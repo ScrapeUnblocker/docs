@@ -3,6 +3,17 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-12" description="New plugins: Thrifty UK and Avis Australia car hire quotes">
+  Two car hire plugins return a rental company's own quote for one trip as JSON.
+  [`POST /carhire/thrifty-quotes`](/plugins/thrifty) gives every Thrifty UK
+  vehicle class for a branch and dates, with the example model, seats, luggage,
+  pay-on-pick-up and prepay prices in GBP and the damage excess.
+  [`POST /carhire/avis-quotes`](/plugins/avis) gives every Avis Australia class
+  for an airport, branch or city and dates, with availability and the pay-now
+  and pay-later totals in AUD. A branch that is closed or sold out answers
+  `available: false` with the site's reason; only `200` responses are billed.
+</Update>
+
 <Update label="2026-12-11" description="serpApi: language takes only languages Google offers">
   [`serpApi`](/guides/serp-scraping) `language` now answers `422` (free, with
   the list of accepted codes) for a code Google Search does not offer, such as

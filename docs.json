@@ -76,7 +76,9 @@
                   "plugins/airbnb-listing",
                   "plugins/airbnb-reviews",
                   "plugins/tripadvisor",
-                  "plugins/tripadvisor-reviews"
+                  "plugins/tripadvisor-reviews",
+                  "plugins/thrifty",
+                  "plugins/avis"
                 ]
               },
               {
