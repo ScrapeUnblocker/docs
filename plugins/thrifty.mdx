@@ -19,7 +19,7 @@ POST /carhire/thrifty-quotes
 | `location` | yes | Pick-up branch by name, in any case (`Heathrow Airport`, `York`, `Glasgow City`), a town with one branch (`Leeds`), or a UK postcode (`M1 1AE`). |
 | `pickup_date` | yes | `YYYY-MM-DD`, from today up to 365 days ahead. |
 | `return_date` | yes | `YYYY-MM-DD`, after the pick-up. |
-| `pickup_time` | no | `HH:MM` in 15-minute steps. Default `10:00`. |
+| `pickup_time` | no | `HH:MM` in 15-minute steps. Default: a morning time between `09:15` and `10:45`, picked for each call (the `pickup.time` in the answer says which), or your `return_time` when only that is set and it falls in that range. |
 | `return_time` | no | `HH:MM` in 15-minute steps. Default: the pick-up time. |
 | `return_location` | no | Return branch or postcode when it differs from `location`. |
 | `vehicle_type` | no | `all` (default), `manual`, `automatic`, `prestige`, `estate_4x4`, `elite`, `people_carrier` or `van`. |
@@ -135,7 +135,7 @@ A branch that is closed at those hours or on that day answers `200` with `availa
 
 | Status | When |
 | --- | --- |
-| `400` | Missing or invalid parameters, or a location that is no Thrifty branch or UK postcode. The body says what to fix. |
+| `400` | Missing or invalid parameters, a location that is no Thrifty branch or UK postcode, or a `pickup_time` Thrifty is turning away for everyone right now (send another time, or none). The body says what to fix. |
 | `502` | Thrifty did not return a quote on any attempt, or did not answer in time. Retry. |
 
 Only `200` responses are billed; a `400` or `502` costs nothing.

@@ -17169,12 +17169,18 @@
             "in": "query",
             "required": false,
             "schema": {
-              "type": "string",
-              "description": "Pick-up time, HH:MM in 15-minute steps.",
-              "default": "10:00",
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pick-up time, HH:MM in 15-minute steps (default: a morning time between 09:15 and 10:45, picked per call, or `return_time` when only that is set and it falls in that range).",
               "title": "Pickup Time"
             },
-            "description": "Pick-up time, HH:MM in 15-minute steps."
+            "description": "Pick-up time, HH:MM in 15-minute steps (default: a morning time between 09:15 and 10:45, picked per call, or `return_time` when only that is set and it falls in that range)."
           },
           {
             "name": "return_date",
@@ -17265,7 +17271,7 @@
             }
           },
           "400": {
-            "description": "Invalid parameters, or Thrifty does not know the location."
+            "description": "Invalid parameters, Thrifty does not know the location, or Thrifty is turning away every search with that pick-up time."
           },
           "502": {
             "description": "Blocked by Thrifty on every attempt, or no answer in time."
