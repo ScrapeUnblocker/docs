@@ -3,6 +3,16 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-17" description="serpApi: at most 3 result pages per search">
+  Google now shows web results past page 3 only to signed-in users, so
+  [`serpApi`](/guides/serp-scraping#pages-to-check) returns at most 3 pages
+  (about 30 organic results) per search. `pages_to_check` still accepts `1`-`10`;
+  a call that asks for more stops at page 3 without the wait it used to spend
+  there, and its `note` says why. Only the pages returned are billed
+  (`pagesFetched`). [Google Local](/plugins/google-local) `pages` is not
+  limited this way.
+</Update>
+
 <Update label="2026-12-14" description="MCP: Skyscanner and AutoScout24 results fit a chat">
   The [MCP servers](/sdks/mcp) (npm `scrapeunblocker-mcp` 0.16.0 and the hosted
   `mcp.scrapeunblocker.com` 0.17.0) answer Skyscanner flights, hotels and car hire

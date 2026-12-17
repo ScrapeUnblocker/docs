@@ -116,7 +116,8 @@ fields (`topAdsCount`, `bottomAdsCount`, `organicResultsCount`,
 is how many API requests the call was billed, see [`pages_to_check`](#pages-to-check)),
 the three result lists (`topAds`, `bottomAds`, `organic`), `aiOverview` and the
 [other blocks of the page](#other-blocks-on-the-page). On a country fallback it also carries `requestedCountry` and
-`note` (see [`proxy_country`](#proxy_country) below).
+`note` (see [`proxy_country`](#proxy_country) below); `note` also appears when
+a search stopped at page 3 (see [`pages_to_check`](#pages-to-check)).
 
 ### Organic results and ads
 
@@ -260,6 +261,22 @@ with [`full_urls=true`](#full-urls) they are followed to the real page as well.
 
 How many SERP pages to scrape, 1 to 10. Defaults to 1.
 
+Google shows web results past page 3 only to signed-in users, so a search
+returns at most 3 pages (about 30 organic results). A larger `pages_to_check`
+is still accepted: the call returns the 3 pages and its `note` says why it
+stopped there:
+
+```json
+{
+  "pagesFetched": 3,
+  "note": "Google shows results past page 3 only to signed-in users, so 3 of the 10 requested pages were returned. Only returned pages are billed (pagesFetched).",
+  "organic": [ ... ]
+}
+```
+
+[Google Local](/plugins/google-local) is not limited this way: its `pages`
+parameter still walks up to 10 pages of businesses.
+
 ```bash
 curl -X POST "https://api.scrapeunblocker.com/serpApi?keyword=running+shoes&pages_to_check=3" \
   -H "x-scrapeunblocker-key: YOUR_API_KEY"
@@ -267,7 +284,7 @@ curl -X POST "https://api.scrapeunblocker.com/serpApi?keyword=running+shoes&page
 
 Results from all pages are concatenated into `topAds`, `bottomAds`, and `organic` with `position` reflecting cross-page ordering.
 
-**Billing:** each result page rendered is charged as one API request - a `pages_to_check=3` call that returns three pages counts as 3 requests, not 1. The `pagesFetched` field in the response tells you exactly how many were charged (it can be lower than `pages_to_check` when Google has fewer pages). `/getPageSource` and `/getImage` bill a flat 1 per request; plugins that page through results count pages the same way as `/serpApi`, and each plugin page says how its calls are counted.
+**Billing:** each result page rendered is charged as one API request - a `pages_to_check=3` call that returns three pages counts as 3 requests, not 1. The `pagesFetched` field in the response tells you exactly how many were charged (it can be lower than `pages_to_check` when Google has fewer pages, or stops at page 3). `/getPageSource` and `/getImage` bill a flat 1 per request; plugins that page through results count pages the same way as `/serpApi`, and each plugin page says how its calls are counted.
 
 ### `full_urls`
 
@@ -363,9 +380,11 @@ the JSON response carries two extra fields so you know it happened:
 ```
 
 <Note>
-  `requestedCountry` and `note` appear **only** on a country fallback. On a
-  normal request where your `proxy_country` is available, neither field is
-  present and `proxyCountry` echoes the country you asked for.
+  `requestedCountry` appears **only** on a country fallback; `note` appears on a
+  country fallback and when a search stopped at page 3 (see
+  [`pages_to_check`](#pages-to-check)). On a normal request where your
+  `proxy_country` is available, `requestedCountry` is not present and
+  `proxyCountry` echoes the country you asked for.
 </Note>
 
 ### `wait_after_load`
@@ -422,4 +441,4 @@ with `resultsCollected: 0` and an empty `organic` array. This is normal for narr
 
 - **Phrase keywords like a user would.** `keyword=best+pizza+nyc` performs differently from `keyword=best%20pizza%20nyc%202026`. Use spaces or `+`, not commas.
 - **`totalResults` is Google's own figure, not a count.** It is the "About N results" number Google prints on the page, passed through as it is, and `null` when Google does not show one. Google's figure is often far from the size of its index (for many queries it now prints a few hundred), so do not read it as how many pages match. Count what you collected with `organicResultsCount`.
-- **Cross-page dedup is your job.** If you call with `pages_to_check=10`, expect some overlap on borderline results. Dedup on `url`.
+- **Cross-page dedup is your job.** If you call with `pages_to_check=3`, expect some overlap on borderline results. Dedup on `url`.
