@@ -241,7 +241,7 @@
           "Scraping"
         ],
         "summary": "Scrape a Google search SERP for organic + ad results",
-        "description": "Runs a Google web search for `keyword` and returns a normalized JSON structure with `organic` results (`title`, real `url`, `description`, `position`, `displayedUrl`, `domain`, `source` - the site's name - `date` when Google shows one, `favicon`, `sitelinks` [{`title`, `url`, `description`}], `rating` {`value`, `max`, `reviews`, `url`}, `richSnippet` - the extra facts line under the snippet - and `thumbnail`; each always present, `[]` or `null` when Google shows none), `topAds` / `bottomAds` (`title`, `url`, `description`, `position`, `displayedUrl`, `domain`, `advertiser`, `favicon`, `sitelinks`; a sitelink behind an ad click tracker has `url` `null`), `totalResults`, `aiOverview` (Google's AI-written summary as `text` and `markdown`, the hostnames it cites as `sources`, and the cited pages as `references` with title, real URL, source, domain and snippet; `null` when the search has none), and the proxy country and `language` actually used. The first page's other blocks come too, each empty (`[]`) or `null` when the page has none: `peopleAlsoAsk` (`question`), `relatedSearches` (the suggested searches, as strings), `relatedSearchLinks` (the same searches as {`query`, `url`}), `knowledgeGraph` (`title`, `subtitle`, `description`, `source` {`name`, `url`}, `attributes` - the panel's labelled facts), `topStories` (`title`, `url`, `source`, `date`, `publishedAt`), `videos` (`title`, `url`, `platform`, `channel`, `date`, `duration`, `views`), `shortVideos` (`title`, `url`, `platform`, `channel`, `duration`), `images` (`title`, `url` of the page, `source`, `imageUrl`), `discussions` (social posts and forum threads: `title`, `url`, `platform`, `author`, `date`, `publishedAt`, `engagement`, `duration`), `localResults` (the map pack, same fields as `/maps/google-local`), `relatedWebsites` (`title`, `url`, `domain`, `source`, ...), `hotels` (`name`, `price`, `priceRaw`, `currency`, `rating`, `ratingMax`, `reviews`, `stars`, `source`, `url`, ...), `shoppingResults` (product cards: `title`, `price`, `currency`, `merchant`, `rating`, `reviewCount`, ...), `sponsoredProducts` (shopping ads, the same fields and `domain`; `url` is null because an ad links through Google's click tracker) and `spellingCorrection` (`type`, `query`). Links of `videos`, `shortVideos`, `discussions` and `relatedWebsites` are Google's redirect links unless `full_urls=true`, which follows them to the real page too. Every block is read the same way whatever `language` the page is in. Set `pages_to_check` 1-10 to paginate. Google shows results past page 3 only to signed-in users, so a search returns at most 3 pages (about 30 organic results); when it stops there, `note` says so and only the returned pages are billed. `wait_after_load` adds a delay after the SERP loads.",
+        "description": "Runs a Google web search for `keyword` and returns a normalized JSON structure with `organic` results (`title`, real `url`, `description`, `position`, `displayedUrl`, `domain`, `source` - the site's name - `date` when Google shows one, `favicon`, `sitelinks` [{`title`, `url`, `description`}], `rating` {`value`, `max`, `reviews`, `url`}, `richSnippet` - the extra facts line under the snippet - and `thumbnail`; each always present, `[]` or `null` when Google shows none), `topAds` / `bottomAds` (`title`, `url`, `description`, `position`, `displayedUrl`, `domain`, `advertiser`, `favicon`, `sitelinks`; a sitelink behind an ad click tracker has `url` `null`), `totalResults`, `aiOverview` (Google's AI-written summary as `text` and `markdown`, the hostnames it cites as `sources`, and the cited pages as `references` with title, real URL, source, domain and snippet; `null` when the search has none), and the proxy country and `language` actually used. The first page's other blocks come too, each empty (`[]`) or `null` when the page has none: `peopleAlsoAsk` (`question`), `relatedSearches` (the suggested searches, as strings), `relatedSearchLinks` (the same searches as {`query`, `url`}), `knowledgeGraph` (`title`, `subtitle`, `description`, `source` {`name`, `url`}, `attributes` - the panel's labelled facts), `topStories` (`title`, `url`, `source`, `date`, `publishedAt`), `videos` (`title`, `url`, `platform`, `channel`, `date`, `duration`, `views`), `shortVideos` (`title`, `url`, `platform`, `channel`, `duration`), `images` (`title`, `url` of the page, `source`, `imageUrl`), `discussions` (social posts and forum threads: `title`, `url`, `platform`, `author`, `date`, `publishedAt`, `engagement`, `duration`), `localResults` (the map pack, same fields as `/maps/google-local`), `relatedWebsites` (`title`, `url`, `domain`, `source`, ...), `hotels` (`name`, `price`, `priceRaw`, `currency`, `rating`, `ratingMax`, `reviews`, `stars`, `source`, `url`, ...), `shoppingResults` (product cards: `title`, `price`, `currency`, `merchant`, `rating`, `reviewCount`, ...), `sponsoredProducts` (shopping ads, the same fields and `domain`; `url` is null because an ad links through Google's click tracker) and `spellingCorrection` (`type`, `query`). Links of `videos`, `shortVideos`, `discussions` and `relatedWebsites` are Google's redirect links unless `full_urls=true`, which follows them to the real page too. Every block is read the same way whatever `language` the page is in. Set `pages_to_check` 1-10 to paginate: about 10 organic results a page, so up to about 100. Fewer come back when Google has no more results, or when the rest could not be collected (`note` says so then); only pages with results are billed. `wait_after_load` adds a delay after the SERP loads.",
         "operationId": "run_serp_serpApi_post",
         "parameters": [
           {
@@ -250,10 +250,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The search query, as typed into Google. A query with an operator that narrows the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) is run in Google's Web results view, which applies the operator; that view has no AI Overview and none of the other page-one blocks.",
+              "description": "The search query, as typed into Google. A query with an operator that narrows the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) is run in Google's Web results view, which applies the operator; that view has no AI Overview and none of the other page-one blocks (a search of 4-10 pages can have them).",
               "title": "Keyword"
             },
-            "description": "The search query, as typed into Google. A query with an operator that narrows the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) is run in Google's Web results view, which applies the operator; that view has no AI Overview and none of the other page-one blocks."
+            "description": "The search query, as typed into Google. A query with an operator that narrows the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) is run in Google's Web results view, which applies the operator; that view has no AI Overview and none of the other page-one blocks (a search of 4-10 pages can have them)."
           },
           {
             "name": "proxy_country",
@@ -274,11 +274,11 @@
               "type": "integer",
               "maximum": 10,
               "minimum": 1,
-              "description": "How many Google result pages to fetch and merge, 1-10. Google shows results past page 3 only to signed-in users, so at most 3 pages come back; `note` then says why. Each page rendered is billed as one request; `pagesFetched` in the response says how many were.",
+              "description": "How many Google result pages to fetch and merge, 1-10 (about 10 organic results each). Each page that returned results is billed as one request; `pagesFetched` in the response says how many were. When Google has more pages than could be collected, `note` says so.",
               "default": 1,
               "title": "Pages To Check"
             },
-            "description": "How many Google result pages to fetch and merge, 1-10. Google shows results past page 3 only to signed-in users, so at most 3 pages come back; `note` then says why. Each page rendered is billed as one request; `pagesFetched` in the response says how many were."
+            "description": "How many Google result pages to fetch and merge, 1-10 (about 10 organic results each). Each page that returned results is billed as one request; `pagesFetched` in the response says how many were. When Google has more pages than could be collected, `note` says so."
           },
           {
             "name": "wait_after_load",
@@ -287,11 +287,11 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "description": "Extra seconds to wait before extraction, on top of our own wait, at most 30: a larger value is treated as 30. Rarely needed.",
+              "description": "Extra seconds to wait before extraction, on top of our own wait, at most 30 (less per page on a search of 4-10 pages): a larger value is lowered. Rarely needed.",
               "default": 0,
               "title": "Wait After Load"
             },
-            "description": "Extra seconds to wait before extraction, on top of our own wait, at most 30: a larger value is treated as 30. Rarely needed."
+            "description": "Extra seconds to wait before extraction, on top of our own wait, at most 30 (less per page on a search of 4-10 pages): a larger value is lowered. Rarely needed."
           },
           {
             "name": "captcha_pause",

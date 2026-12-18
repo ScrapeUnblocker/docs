@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-18" description="serpApi: up to 10 result pages again">
+  [`serpApi`](/guides/serp-scraping#pages-to-check) returns results past page 3
+  again: `pages_to_check` of `4`-`10` gives up to about 100 organic results per
+  search, without a Google login on our side or yours. Pages without results are
+  no longer billed, and when Google has more pages than a call could collect,
+  its `note` says so.
+</Update>
+
 <Update label="2026-12-17" description="serpApi: at most 3 result pages per search">
   Google now shows web results past page 3 only to signed-in users, so
   [`serpApi`](/guides/serp-scraping#pages-to-check) returns at most 3 pages
