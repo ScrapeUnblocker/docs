@@ -124,7 +124,7 @@ fewer pages were collected than Google has (see [`pages_to_check`](#pages-to-che
 | Field | Notes |
 | --- | --- |
 | `title`, `description`, `position` | As Google shows them. `description` is the snippet, without the date Google prints ahead of it; an empty string when Google shows none. `position` counts across pages. |
-| `url` | The real page URL. Google hides it behind a redirect on the results page; we follow that redirect for you. Google gives out a page's links a few at a time, so by default some results (often one or two in ten) carry the site's home page instead, and a result with no site shown (such as a video) keeps Google's redirect link. Set [`full_urls=true`](#full-urls) to wait for every real URL. |
+| `url` | The real page URL. Google hides it behind a redirect on the results page; we follow that redirect for you. Google gives out a page's links a few at a time, so by default many results (often about half of them) carry the site's home page instead, and a result with no site shown (such as a video) keeps Google's redirect link. Set [`full_urls=true`](#full-urls) to wait for every real URL. |
 | `displayedUrl` | The breadcrumb Google prints under the title, e.g. `https://www.g2.com › ... › CRM Software Resources`. |
 | `domain` | The site's hostname, without `www.`. For an ad, the domain the ad shows (an ad's `url` can be a click tracker). |
 | `source` | Organic only: the site's name Google prints above the breadcrumb (`G2`). |
@@ -297,11 +297,12 @@ curl -X POST "https://api.scrapeunblocker.com/serpApi?keyword=best+crm+software&
 
 Google does not put the result URLs on the results page. It gives them out a
 few at a time: the first ones at once, the last ones up to about 40 seconds
-after the search. By default `/serpApi` returns after about 13 seconds of
-waiting, which is enough for most results; the ones whose URL has not come yet
-get the site's home page as `url`. With `full_urls=true` the call waits for
-all of them and takes up to about 40 seconds longer, so allow a client timeout
-of at least 120 seconds. Use it when you need the exact page of every result
+after the search. By default `/serpApi` waits for them up to about 13 seconds,
+which brings the real URL of about half of the results; the others get the
+site's home page as `url`. With `full_urls=true` the call collects all of them,
+on every page it returns. A one-page search often takes no longer than without
+it, and at most about 40 seconds more; a ten-page one takes about a minute. Allow
+a client timeout of at least 120 seconds. Use it when you need the exact page of every result
 (to open, cite or rank-track it); leave it off when titles, snippets and the
 top results are enough. With `full_urls=true` the links of the video, short
 video, discussion and related-website cards are followed too, after the

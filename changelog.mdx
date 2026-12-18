@@ -3,6 +3,15 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-19" description="serpApi: real result URLs on every page">
+  With [`full_urls=true`](/guides/serp-scraping#full-urls) a
+  [`serpApi`](/guides/serp-scraping) search of several pages now returns the real
+  page URL of practically every result on all of its pages. Before, results on
+  the later pages often had only the site's home page as `url`. Long searches
+  without `full_urls` also get more real URLs in the same time. Nothing to change
+  in your requests, and the price is the same.
+</Update>
+
 <Update label="2026-12-18" description="serpApi: up to 10 result pages again">
   [`serpApi`](/guides/serp-scraping#pages-to-check) returns results past page 3
   again: `pages_to_check` of `4`-`10` gives up to about 100 organic results per
