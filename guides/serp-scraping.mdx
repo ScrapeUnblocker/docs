@@ -416,13 +416,9 @@ curl -X POST "https://api.scrapeunblocker.com/serpApi?keyword=site%3Areddit.com+
   -H "x-scrapeunblocker-key: YOUR_API_KEY"
 ```
 
-Google's default results view often answers such a query with a short
-re-ranked list that ignores the operator, so a query with one of these
-operators is run in Google's "Web" view, which applies it. That view has no
-AI Overview and none of the other page-one blocks (`peopleAlsoAsk`,
-`knowledgeGraph`, `topStories` and the rest come back empty); organic results,
-ads and `pages_to_check` work as usual. Queries without an operator, including
-quoted phrases, use the default view.
+The operators are applied to every page of the search. The answer has the same
+blocks as any other: an AI Overview, `peopleAlsoAsk`, `videos` and the rest come
+back when Google shows them, which it rarely does for a `site:` query.
 
 ## Errors
 

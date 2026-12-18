@@ -250,10 +250,10 @@
             "required": true,
             "schema": {
               "type": "string",
-              "description": "The search query, as typed into Google. A query with an operator that narrows the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) is run in Google's Web results view, which applies the operator; that view has no AI Overview and none of the other page-one blocks (a search of 4-10 pages can have them).",
+              "description": "The search query, as typed into Google. Operators that narrow the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) are applied, excluded forms such as `-site:pinterest.com` too.",
               "title": "Keyword"
             },
-            "description": "The search query, as typed into Google. A query with an operator that narrows the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) is run in Google's Web results view, which applies the operator; that view has no AI Overview and none of the other page-one blocks (a search of 4-10 pages can have them)."
+            "description": "The search query, as typed into Google. Operators that narrow the results (`site:`, `inurl:`, `intitle:`, `intext:`, `filetype:`, `before:`/`after:`) are applied, excluded forms such as `-site:pinterest.com` too."
           },
           {
             "name": "proxy_country",

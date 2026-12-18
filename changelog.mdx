@@ -9,6 +9,12 @@ description: "Notable changes to the ScrapeUnblocker API."
   search, without a Google login on our side or yours. Pages without results are
   no longer billed, and when Google has more pages than a call could collect,
   its `note` says so.
+
+  A search with an operator (`site:`, `filetype:`, `after:` and the others) can
+  now have an AI Overview and the other page-one blocks; it used to run in a
+  Google view without them. The AI Overview `text` and `markdown`, and
+  [Google AI Mode](/plugins/google-ai-mode) answers, no longer contain Google's
+  screen-reader markers such as `[Highlight start]`.
 </Update>
 
 <Update label="2026-12-17" description="serpApi: at most 3 result pages per search">
