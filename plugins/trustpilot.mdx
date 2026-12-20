@@ -6,7 +6,7 @@ sidebarTitle: "Trustpilot"
 
 The **Trustpilot** plugin turns a company's Trustpilot page into structured JSON. Give it the company's domain, such as `www.nike.com`, and it returns a `company` summary (TrustScore, total reviews, the 1-5 star distribution, categories and contact) plus a `reviews` array, each review with its rating, title, text, author, verified badge, language, dates and the company's reply.
 
-Reviews come 20 to a page. Start at any `page`, fetch up to 20 consecutive pages in one call with `pages`, and narrow the list with `stars`, `sort`, `language`, `date`, `search`, `verified` or `replies`. No Trustpilot account or login is involved.
+Reviews come 20 to a page. Start at any `page` from `1` to `10`, fetch several consecutive pages in one call with `pages`, and narrow the list with `stars`, `sort`, `language`, `date`, `search`, `verified` or `replies`. No Trustpilot account or login is involved, which also sets [how many reviews can be reached](#getting-more-than-200-reviews).
 
 <Note>
 Try it in the dashboard first: [app.scrapeunblocker.com/dashboard/plugins](https://app.scrapeunblocker.com/dashboard/plugins). You get a live results view plus a copy-paste snippet.
@@ -21,8 +21,8 @@ POST /reviews/trustpilot
 | Field | Required | Notes |
 | --- | --- | --- |
 | `company` | yes | The reviewed company's domain, e.g. `www.nike.com` or `nike.com`. A full site URL or a Trustpilot review URL also works. |
-| `page` | no | 1-based page to start from, 20 reviews per page. Default `1`. |
-| `pages` | no | How many consecutive pages to fetch from `page` onward, `1`-`20`. Default `1`. Stops early at the last page. |
+| `page` | no | 1-based page to start from, 20 reviews per page, `1`-`10`. Default `1`. A higher page is answered with a free `400`. |
+| `pages` | no | How many consecutive pages to fetch from `page` onward. Default `1`. Stops early at the last page, or at page 10. |
 | `stars` | no | Only reviews with these star ratings (`1`-`5`). Repeat the key for several, e.g. `stars=4&stars=5`; in the SDKs pass a list. |
 | `sort` | no | `recency` (default, newest first) or `relevancy`. |
 | `language` | no | Review language as an ISO-2 code (`en`, `de`) or `all` (default). |
@@ -152,7 +152,8 @@ result = su.trustpilot_reviews("www.nike.com", stars: [4, 5])
     "currentPage": 1,
     "perPage": 20,
     "totalCount": 2278,
-    "totalPages": 100
+    "totalPages": 100,
+    "reachablePages": 10
   },
   "pagesFetched": [
     1
@@ -173,7 +174,7 @@ result = su.trustpilot_reviews("www.nike.com", stars: [4, 5])
 }
 ```
 
-The `company` object carries `trustScore`, `totalReviews`, `reviewsLast12Months`, the `ratingDistribution` (count per star, plus `total`), `categories`, `contact` and the `profileUrl`. `totalFilteredReviews` and `pagination` count the reviews that match your filters; `query` echoes the filters that were applied.
+The `company` object carries `trustScore`, `totalReviews`, `reviewsLast12Months`, the `ratingDistribution` (count per star, plus `total`), `categories`, `contact` and the `profileUrl`. `totalFilteredReviews` and `pagination` count the reviews that match your filters, `pagination.reachablePages` is how many of those pages can be fetched, and `query` echoes the filters that were applied.
 
 ### Review fields
 
@@ -189,6 +190,30 @@ The `company` object carries `trustScore`, `totalReviews`, `reviewsLast12Months`
 | `pending` / `merged` | Trustpilot's moderation state for the review. |
 | `language` | Language code of the review. |
 | `reply` | The company's reply as `text`, `date` and `updatedDate`, or `null` when the company has not replied. |
+
+## Getting more than 200 reviews
+
+Without a login Trustpilot shows the first 10 pages (200 reviews) of a review list. The limit applies to **each filter combination separately**, so split the list into smaller ones and merge the results by review `id`:
+
+1. **One call per star rating.** `stars=1`, `stars=2` ... `stars=5` with `pages=10` each gives up to 1,000 reviews.
+2. **Keywords for the ratings that still have more.** When `totalPages` is above `reachablePages`, repeat that rating with `search=<keyword>` for words your reviews are likely to contain.
+3. **Language.** For companies with reviews in several languages, go through `language` as well.
+
+```python
+from scrapeunblocker import Client
+
+su = Client()
+reviews = {}
+
+for stars in range(1, 6):
+    for keyword in (None, "service", "price", "delivery", "refund"):
+        result = su.trustpilot_reviews("www.nike.com", stars=[stars], search=keyword, pages=10)
+        reviews.update({r["id"]: r for r in result["reviews"]})
+        if keyword is None and result["pagination"]["totalPages"] <= 10:
+            break  # every review with this rating is already here
+```
+
+With `sort=recency` each list runs from the newest review back, so a rating with fewer than 200 reviews is returned in full, down to the oldest one. For companies with tens of thousands of reviews, splitting reaches a part of the older ones, not all. `date` covers recent windows only; there is no filter for a past period such as 2019.
 
 ## What you can build
 
