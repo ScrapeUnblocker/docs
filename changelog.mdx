@@ -11,6 +11,10 @@ description: "Notable changes to the ScrapeUnblocker API."
   `totalPages` can be fetched. `sort=relevancy` works again together with the
   other filters, and a `page` past the last one returns an empty `reviews` array
   instead of page 1.
+
+  A call with `pages` is now billed like in the other plugins: each page fetched
+  is one request, and `pagesFetched` lists them. It used to count as one request
+  whatever the number of pages. Calls without `pages` cost the same as before.
 </Update>
 
 <Update label="2026-12-19" description="serpApi: real result URLs on every page">

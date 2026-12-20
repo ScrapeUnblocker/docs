@@ -22,7 +22,7 @@ POST /reviews/trustpilot
 | --- | --- | --- |
 | `company` | yes | The reviewed company's domain, e.g. `www.nike.com` or `nike.com`. A full site URL or a Trustpilot review URL also works. |
 | `page` | no | 1-based page to start from, 20 reviews per page, `1`-`10`. Default `1`. A higher page is answered with a free `400`. |
-| `pages` | no | How many consecutive pages to fetch from `page` onward. Default `1`. Stops early at the last page, or at page 10. |
+| `pages` | no | How many consecutive pages to fetch from `page` onward. Default `1`. Stops early at the last page, or at page 10. Each page fetched is billed as one request (`pagesFetched`). |
 | `stars` | no | Only reviews with these star ratings (`1`-`5`). Repeat the key for several, e.g. `stars=4&stars=5`; in the SDKs pass a list. |
 | `sort` | no | `recency` (default, newest first) or `relevancy`. |
 | `language` | no | Review language as an ISO-2 code (`en`, `de`) or `all` (default). |
@@ -174,7 +174,7 @@ result = su.trustpilot_reviews("www.nike.com", stars: [4, 5])
 }
 ```
 
-The `company` object carries `trustScore`, `totalReviews`, `reviewsLast12Months`, the `ratingDistribution` (count per star, plus `total`), `categories`, `contact` and the `profileUrl`. `totalFilteredReviews` and `pagination` count the reviews that match your filters, `pagination.reachablePages` is how many of those pages can be fetched, and `query` echoes the filters that were applied.
+The `company` object carries `trustScore`, `totalReviews`, `reviewsLast12Months`, the `ratingDistribution` (count per star, plus `total`), `categories`, `contact` and the `profileUrl`. `totalFilteredReviews` and `pagination` count the reviews that match your filters, `pagination.reachablePages` is how many of those pages can be fetched, `pagesFetched` lists the pages in this answer, each billed as one request, and `query` echoes the filters that were applied.
 
 ### Review fields
 
@@ -195,7 +195,7 @@ The `company` object carries `trustScore`, `totalReviews`, `reviewsLast12Months`
 
 Without a login Trustpilot shows the first 10 pages (200 reviews) of a review list. The limit applies to **each filter combination separately**, so split the list into smaller ones and merge the results by review `id`:
 
-1. **One call per star rating.** `stars=1`, `stars=2` ... `stars=5` with `pages=10` each gives up to 1,000 reviews.
+1. **One call per star rating.** `stars=1`, `stars=2` ... `stars=5` with `pages=10` each gives up to 1,000 reviews (up to 50 requests).
 2. **Keywords for the ratings that still have more.** When `totalPages` is above `reachablePages`, repeat that rating with `search=<keyword>` for words your reviews are likely to contain.
 3. **Language.** For companies with reviews in several languages, go through `language` as well.
 
