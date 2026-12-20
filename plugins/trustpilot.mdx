@@ -213,7 +213,7 @@ for stars in range(1, 6):
             break  # every review with this rating is already here
 ```
 
-With `sort=recency` each list runs from the newest review back, so a rating with fewer than 200 reviews is returned in full, down to the oldest one. For companies with tens of thousands of reviews, splitting reaches a part of the older ones, not all. `date` covers recent windows only; there is no filter for a past period such as 2019.
+`sort` does not help here: both orders show the same 200 reviews. With `sort=recency` each list runs from the newest review back, so a rating with fewer than 200 reviews is returned in full, down to the oldest one. For companies with tens of thousands of reviews, splitting reaches a part of the older ones, not all. `date` covers recent windows only; there is no filter for a past period such as 2019.
 
 ## What you can build
 
