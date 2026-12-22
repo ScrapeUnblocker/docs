@@ -2196,7 +2196,7 @@
             "description": "Invalid query parameter (country/active_status/media_type)."
           },
           "502": {
-            "description": "Blocked by Meta, no ads collected (proxy/anti-bot failure), or the call did not finish in time."
+            "description": "Blocked by Meta, no ads collected (proxy/anti-bot failure), the call did not finish in time, or Meta's Ad Library itself is down (then the `X-SU-Target-Down: 1` header is set)."
           },
           "422": {
             "description": "Validation Error",
@@ -18128,197 +18128,6 @@
         ]
       }
     },
-    "/marketplace/wish-search": {
-      "post": {
-        "tags": [
-          "Plugins"
-        ],
-        "summary": "Scrape Wish product search",
-        "description": "Searches Wish (wish.com) for `query` and returns `products`: `id`, `name`, `url`, `price`, `originalPrice` (crossed-out price, when discounted), `currency`, `priceText`, `priceUsd` (Wish's USD value, comparable across markets), `shipping`, `rating`, `ratingCount`, `numBought`, `inventory`, `colors`, `sizes`, `merchant` (`id`, `name`, `rating`, `ratingCount`, `feedback`, `country`), `originCountry`, `shipsFrom`, `tileText`, `isWishPick`, `position`, `image` and `thumbnail`, plus `totalResults` and `nextPage`. Wish shows the catalogue and prices of the request's country (`proxy_country`, default US). Collects up to `max_results` from `page` on, billed one unit per page.",
-        "operationId": "wish_search_marketplace_wish_search_post",
-        "parameters": [
-          {
-            "name": "query",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "What to search for, e.g. 'yoga mat' or 'phone case', or a wish.com/search/... link.",
-              "title": "Query"
-            },
-            "description": "What to search for, e.g. 'yoga mat' or 'phone case', or a wish.com/search/... link."
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "description": "1-based results page to start from (1-300, up to 30 products per page).",
-              "default": 1,
-              "title": "Page"
-            },
-            "description": "1-based results page to start from (1-300, up to 30 products per page)."
-          },
-          {
-            "name": "max_results",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "type": "integer",
-              "description": "Products to collect across pages, 1-300. Each page fetched is billed one unit.",
-              "default": 30,
-              "title": "Max Results"
-            },
-            "description": "Products to collect across pages, 1-300. Each page fetched is billed one unit."
-          },
-          {
-            "name": "proxy_country",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Proxy country the request is sent from (ISO-2, e.g. 'US', 'GB', 'DE'). Wish shows the catalogue, prices and currency of that country. Default 'US' (prices in USD).",
-              "title": "Proxy Country"
-            },
-            "description": "Proxy country the request is sent from (ISO-2, e.g. 'US', 'GB', 'DE'). Wish shows the catalogue, prices and currency of that country. Default 'US' (prices in USD)."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSON with a `products` array. A search with no matches answers 200 with an empty `products` list.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid parameters."
-          },
-          "502": {
-            "description": "Blocked by Wish on every attempt, an unusable answer, or no answer in time."
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ScrapeUnblockerKey": []
-          }
-        ],
-        "x-zeroclick-services": [
-          "us-retailers"
-        ]
-      }
-    },
-    "/marketplace/wish-product": {
-      "post": {
-        "tags": [
-          "Plugins"
-        ],
-        "summary": "Scrape one Wish product",
-        "description": "One Wish (wish.com) product as JSON: `id`, `name`, `url`, `price` (cheapest available variant), `originalPrice`, `currency`, `priceUsd`, `priceRange`, `shipping`, `inStock`, `rating`, `ratingCount`, `description`, `attributes`, `badges`, `images`, `merchant` (`id`, `name`, `handle`, `rating`, `ratingCount`, `tier`), `shipsFrom`, `shipsTo`, `deliveryEstimate`, `returnPolicy`, `variants` (`id`, `color`, `size`, `price`, `originalPrice`, `priceUsd`, `shipping`, `inventory`, `available`) and `topReviews` (`rating`, `comment`, `date`, `variant`, `upvotes`, `country`; no reviewer names). Prices are those of the request's country (`proxy_country`, default US). One unit per call.",
-        "operationId": "wish_product_marketplace_wish_product_post",
-        "parameters": [
-          {
-            "name": "product",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "A Wish product id ('5f96ad46b3f6480c7b9d7b52') or a product link (https://www.wish.com/product/..., /c/...).",
-              "title": "Product"
-            },
-            "description": "A Wish product id ('5f96ad46b3f6480c7b9d7b52') or a product link (https://www.wish.com/product/..., /c/...)."
-          },
-          {
-            "name": "proxy_country",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Proxy country the request is sent from (ISO-2, e.g. 'US', 'GB', 'DE'). Wish shows the catalogue, prices and currency of that country. Default 'US' (prices in USD).",
-              "title": "Proxy Country"
-            },
-            "description": "Proxy country the request is sent from (ISO-2, e.g. 'US', 'GB', 'DE'). Wish shows the catalogue, prices and currency of that country. Default 'US' (prices in USD)."
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "JSON with `product`.",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid parameters."
-          },
-          "404": {
-            "description": "Wish has no such product."
-          },
-          "502": {
-            "description": "Blocked by Wish on every attempt, an unusable answer, or no answer in time."
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ScrapeUnblockerKey": []
-          }
-        ],
-        "x-zeroclick-services": [
-          "us-retailers"
-        ]
-      }
-    },
     "/jobs/upwork": {
       "post": {
         "tags": [
@@ -21835,7 +21644,7 @@
             "description": "Invalid or missing product_id/url."
           },
           "404": {
-            "description": "No such product (Magalu shows its not-found page)."
+            "description": "No such product (Magalu answers that it has none)."
           },
           "502": {
             "description": "Blocked by Magalu on every attempt, no product data returned, or the call did not finish in time."

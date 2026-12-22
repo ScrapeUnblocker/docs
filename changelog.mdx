@@ -3,6 +3,14 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-22" description="Wish plugin deactivated">
+  The **[Wish](/plugins/wish)** plugin is deactivated: Wish closed the wish.com
+  store it read. `/marketplace/wish-search` and `/marketplace/wish-product`
+  answer `410` with `{"status": "deactivated"}` and the call is not billed. The
+  Wish methods are gone from the SDKs (0.28.0) and the MCP servers, and the Wish
+  Apify actor is deprecated.
+</Update>
+
 <Update label="2026-12-20" description="Trustpilot: clear page limit, working relevancy sort">
   Without a login Trustpilot shows 10 pages (200 reviews) of each filter
   combination. [`/reviews/trustpilot`](/plugins/trustpilot#getting-more-than-200-reviews)
