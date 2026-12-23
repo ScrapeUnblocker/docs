@@ -693,10 +693,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Departure date, YYYY-MM-DD. Required.",
+              "description": "Departure date, YYYY-MM-DD, up to 365 days from today. Required.",
               "title": "Depart Date"
             },
-            "description": "Departure date, YYYY-MM-DD. Required."
+            "description": "Departure date, YYYY-MM-DD, up to 365 days from today. Required."
           },
           {
             "name": "return_date",
@@ -704,10 +704,10 @@
             "required": false,
             "schema": {
               "type": "string",
-              "description": "Return date, YYYY-MM-DD. Omit for a one-way search.",
+              "description": "Return date, YYYY-MM-DD, up to 365 days from today. Omit for a one-way search.",
               "title": "Return Date"
             },
-            "description": "Return date, YYYY-MM-DD. Omit for a one-way search."
+            "description": "Return date, YYYY-MM-DD, up to 365 days from today. Omit for a one-way search."
           },
           {
             "name": "adults",

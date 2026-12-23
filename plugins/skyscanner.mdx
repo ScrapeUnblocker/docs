@@ -24,8 +24,8 @@ Live itineraries for a route and date. Every option returns with price, airline,
 | --- | --- | --- |
 | `origin` | yes | Airport or city name (e.g. `London`). Resolved via autosuggest. |
 | `dest` | yes | Destination airport or city name. |
-| `depart_date` | yes | `YYYY-MM-DD`. |
-| `return_date` | no | Omit for a one-way search. |
+| `depart_date` | yes | `YYYY-MM-DD`, up to 365 days from today. A later date returns `400`. |
+| `return_date` | no | `YYYY-MM-DD`, up to 365 days from today. Omit for a one-way search. |
 | `adults` | no | Passenger count (default `1`). |
 | `cabin` | no | `economy`, `premium_economy`, `business`, `first`. |
 | `market` / `locale` / `currency` | no | See above. |
@@ -33,7 +33,7 @@ Live itineraries for a route and date. Every option returns with price, airline,
 <CodeGroup>
 
 ```bash cURL
-curl -X POST "https://api.scrapeunblocker.com/flights/skyscanner-quotes?origin=London&dest=Krakow&depart_date=2026-12-11&currency=EUR" \
+curl -X POST "https://api.scrapeunblocker.com/flights/skyscanner-quotes?origin=London&dest=Krakow&depart_date=2027-06-11&currency=EUR" \
   -H "x-scrapeunblocker-key: YOUR_API_KEY"
 ```
 
@@ -45,7 +45,7 @@ su = Client()  # reads SCRAPEUNBLOCKER_KEY
 result = su.skyscanner.flights(
     origin="London",
     dest="Krakow",
-    depart_date="2026-12-11",
+    depart_date="2027-06-11",
     currency="EUR",
 )
 ```
@@ -58,7 +58,7 @@ const su = new ScrapeUnblockerClient(); // reads SCRAPEUNBLOCKER_KEY
 const result = await su.skyscanner.flights({
   origin: "London",
   dest: "Krakow",
-  depart_date: "2026-12-11",
+  depart_date: "2027-06-11",
   currency: "EUR",
 });
 ```
@@ -71,7 +71,7 @@ $su = new Client(); // reads SCRAPEUNBLOCKER_KEY
 $result = $su->skyscanner->flights([
     'origin' => 'London',
     'dest' => 'Krakow',
-    'depart_date' => '2026-12-11',
+    'depart_date' => '2027-06-11',
     'currency' => 'EUR',
 ]);
 ```
@@ -84,7 +84,7 @@ su = ScrapeUnblocker::Client.new # reads SCRAPEUNBLOCKER_KEY
 result = su.skyscanner.flights(
   origin: "London",
   dest: "Krakow",
-  depart_date: "2026-12-11",
+  depart_date: "2027-06-11",
   currency: "EUR"
 )
 ```
@@ -110,7 +110,7 @@ Every hotel for a city and check-in/check-out window, with nightly price, total 
 <CodeGroup>
 
 ```bash cURL
-curl -X POST "https://api.scrapeunblocker.com/hotels/skyscanner-quotes?destination=London&checkin=2026-12-14&checkout=2026-12-16&max_results=100" \
+curl -X POST "https://api.scrapeunblocker.com/hotels/skyscanner-quotes?destination=London&checkin=2027-06-14&checkout=2027-06-16&max_results=100" \
   -H "x-scrapeunblocker-key: YOUR_API_KEY"
 ```
 
@@ -121,8 +121,8 @@ su = Client()  # reads SCRAPEUNBLOCKER_KEY
 
 result = su.skyscanner.hotels(
     destination="London",
-    checkin="2026-12-14",
-    checkout="2026-12-16",
+    checkin="2027-06-14",
+    checkout="2027-06-16",
     max_results=100,
 )
 ```
@@ -134,8 +134,8 @@ const su = new ScrapeUnblockerClient(); // reads SCRAPEUNBLOCKER_KEY
 
 const result = await su.skyscanner.hotels({
   destination: "London",
-  checkin: "2026-12-14",
-  checkout: "2026-12-16",
+  checkin: "2027-06-14",
+  checkout: "2027-06-16",
   max_results: 100,
 });
 ```
@@ -147,8 +147,8 @@ $su = new Client(); // reads SCRAPEUNBLOCKER_KEY
 
 $result = $su->skyscanner->hotels([
     'destination' => 'London',
-    'checkin' => '2026-12-14',
-    'checkout' => '2026-12-16',
+    'checkin' => '2027-06-14',
+    'checkout' => '2027-06-16',
     'max_results' => 100,
 ]);
 ```
@@ -160,8 +160,8 @@ su = ScrapeUnblocker::Client.new # reads SCRAPEUNBLOCKER_KEY
 
 result = su.skyscanner.hotels(
   destination: "London",
-  checkin: "2026-12-14",
-  checkout: "2026-12-16",
+  checkin: "2027-06-14",
+  checkout: "2027-06-16",
   max_results: 100
 )
 ```
@@ -192,7 +192,7 @@ A place name that can't be resolved returns an error instead of silently searchi
 <CodeGroup>
 
 ```bash cURL
-curl -X POST "https://api.scrapeunblocker.com/carhire/skyscanner-quotes?pickup=Madrid&pickup_datetime=2026-12-11T10:00&dropoff_datetime=2026-12-13T10:00&currency=EUR" \
+curl -X POST "https://api.scrapeunblocker.com/carhire/skyscanner-quotes?pickup=Madrid&pickup_datetime=2027-06-11T10:00&dropoff_datetime=2027-06-13T10:00&currency=EUR" \
   -H "x-scrapeunblocker-key: YOUR_API_KEY"
 ```
 
@@ -203,8 +203,8 @@ su = Client()  # reads SCRAPEUNBLOCKER_KEY
 
 result = su.skyscanner.carhire(
     pickup="Madrid",
-    pickup_datetime="2026-12-11T10:00",
-    dropoff_datetime="2026-12-13T10:00",
+    pickup_datetime="2027-06-11T10:00",
+    dropoff_datetime="2027-06-13T10:00",
     currency="EUR",
 )
 ```
@@ -216,8 +216,8 @@ const su = new ScrapeUnblockerClient(); // reads SCRAPEUNBLOCKER_KEY
 
 const result = await su.skyscanner.carhire({
   pickup: "Madrid",
-  pickup_datetime: "2026-12-11T10:00",
-  dropoff_datetime: "2026-12-13T10:00",
+  pickup_datetime: "2027-06-11T10:00",
+  dropoff_datetime: "2027-06-13T10:00",
   currency: "EUR",
 });
 ```
@@ -229,8 +229,8 @@ $su = new Client(); // reads SCRAPEUNBLOCKER_KEY
 
 $result = $su->skyscanner->carhire([
     'pickup' => 'Madrid',
-    'pickup_datetime' => '2026-12-11T10:00',
-    'dropoff_datetime' => '2026-12-13T10:00',
+    'pickup_datetime' => '2027-06-11T10:00',
+    'dropoff_datetime' => '2027-06-13T10:00',
     'currency' => 'EUR',
 ]);
 ```
@@ -242,8 +242,8 @@ su = ScrapeUnblocker::Client.new # reads SCRAPEUNBLOCKER_KEY
 
 result = su.skyscanner.carhire(
   pickup: "Madrid",
-  pickup_datetime: "2026-12-11T10:00",
-  dropoff_datetime: "2026-12-13T10:00",
+  pickup_datetime: "2027-06-11T10:00",
+  dropoff_datetime: "2027-06-13T10:00",
   currency: "EUR"
 )
 ```
