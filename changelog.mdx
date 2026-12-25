@@ -3,6 +3,13 @@ title: "Changelog"
 description: "Notable changes to the ScrapeUnblocker API."
 ---
 
+<Update label="2026-12-25" description="Yelp search: later pages work again, clear page limit">
+  [`/local/yelp`](/plugins/yelp) reads the later pages of a search again. Yelp
+  shows the first 4 pages of each search (about 45 businesses), so `start` now
+  takes `0`-`39` and a higher one gets a free `400` that says so. The docs
+  explain [how to collect more](/plugins/yelp#more-than-45-businesses).
+</Update>
+
 <Update label="2026-12-23" description="Skyscanner flights: dates up to 365 days ahead">
   Skyscanner does not search flights more than 365 days ahead.
   [`/flights/skyscanner-quotes`](/plugins/skyscanner#flights) now answers a later

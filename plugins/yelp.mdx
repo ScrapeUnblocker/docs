@@ -6,7 +6,7 @@ sidebarTitle: "Yelp Local"
 
 The **Yelp Local** plugin returns Yelp business data as structured JSON. It has two methods:
 
-- **Search** - a term and a location, such as `coffee` in `San Francisco, CA`, returns the businesses Yelp lists: name, rating, review count, price tier, categories, address, neighborhood, this week's hours, a review snippet and a clean business link. Filter by sort, price and open-now, and collect up to 240 across pages (10 per page).
+- **Search** - a term and a location, such as `coffee` in `San Francisco, CA`, returns the businesses Yelp lists: name, rating, review count, price tier, categories, address, neighborhood, this week's hours, a review snippet and a clean business link. Filter by sort, price and open-now, and collect up to about 45 businesses per search ([the first 4 pages](#more-than-45-businesses)).
 - **Business** - a business URL returns one place in full: phone, address, website, menu link, opening hours, attributes, specialties, review highlights, photos and popular dishes.
 
 To read a business's reviews, use [Yelp Reviews](/plugins/yelp-reviews) with the `businessId` or `url` from these results.
@@ -29,8 +29,8 @@ POST /local/yelp
 | `sort` | no | `recommended` (default), `rating`, `review_count` or `distance`. |
 | `price` | no | Price tier `1`-`4` (`$` to `$$$$`); combine like `1,2`. |
 | `open_now` | no | `true` keeps only businesses open now. Default `false`. |
-| `max_results` | no | How many businesses to collect across pages (10 per page), `1`-`240`. Default `30`. |
-| `start` | no | Result offset to start from. Default `0`. |
+| `max_results` | no | How many businesses to collect across pages (10 per page, plus ads), `1`-`240`. Default `30`. Yelp shows the first 4 pages of a search, so about 45 is the most one search gives. |
+| `start` | no | Result offset to start from, `0`-`39`. Default `0`. |
 | `proxy_country` | no | Proxy country the request is sent from (ISO-2, e.g. `US`, `DE`). Defaults to `US`. |
 
 <CodeGroup>
@@ -132,7 +132,17 @@ result = su.yelp_search("coffee", "San Francisco, CA", sort: "rating", max_resul
 | `hoursCurrentWeek` | This week's opening hours per day, as `HH:MM-HH:MM` ranges. |
 | `reviewSnippet` / `image` | The review excerpt Yelp shows on the card, and the main photo. |
 
-`totalResults` is how many businesses Yelp matched; page further with `start`.
+`totalResults` is how many businesses Yelp matched, not how many it shows: see below.
+
+### More than 45 businesses
+
+Yelp shows a visitor the first 4 pages of a search (offsets `0` to `39`, about 45 businesses with the ads), whatever `totalResults` says. A `start` above `39` gets a free `400`. To collect more, split the search:
+
+- by location: neighborhoods or ZIP codes in `find_loc` instead of the whole city
+- by `price` (`1`, `2`, `3`, `4`) or by a narrower `find_desc`
+- by `sort`, which puts other businesses on the first pages
+
+Remove duplicates by `businessId`.
 
 ## Business
 

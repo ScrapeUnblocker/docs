@@ -12266,11 +12266,11 @@
               "type": "integer",
               "maximum": 240,
               "minimum": 1,
-              "description": "Search: how many businesses to collect across pages (10 per page).",
+              "description": "Search: how many businesses to collect across pages (10 per page, plus ads). Yelp shows the first 4 pages of a search, so about 45 is the most one search gives; narrow `find_loc` for more.",
               "default": 30,
               "title": "Max Results"
             },
-            "description": "Search: how many businesses to collect across pages (10 per page)."
+            "description": "Search: how many businesses to collect across pages (10 per page, plus ads). Yelp shows the first 4 pages of a search, so about 45 is the most one search gives; narrow `find_loc` for more."
           },
           {
             "name": "start",
@@ -12279,11 +12279,11 @@
             "schema": {
               "type": "integer",
               "minimum": 0,
-              "description": "Search: result offset to start from.",
+              "description": "Search: result offset to start from (0-39).",
               "default": 0,
               "title": "Start"
             },
-            "description": "Search: result offset to start from."
+            "description": "Search: result offset to start from (0-39)."
           },
           {
             "name": "proxy_country",
